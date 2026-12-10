@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lomba Satker Berbasis Ekoteologi · HAB ke-81 Kanwil Kemenag Aceh</title>
+<meta name="description" content="Aplikasi pendaftaran, verifikasi, dan penilaian Lomba Satuan Kerja Berbasis Ekoteologi HAB ke-81 Kanwil Kementerian Agama Provinsi Aceh">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --hijau:#14532d; --hijau2:#166534; --hijau3:#15803d; --daun:#22c55e; --mint:#dcfce7; --mint2:#f0fdf4;
+  --emas:#b45309; --emas2:#fef3c7; --merah:#b91c1c; --merah2:#fee2e2; --biru:#1d4ed8; --biru2:#dbeafe;
+  --abu:#64748b; --abu2:#f1f5f9; --garis:#e2e8f0; --teks:#0f172a; --putih:#fff;
+  --radius:14px; --bayang:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--teks);background:linear-gradient(180deg,#f0fdf4 0,#f8fafc 260px);min-height:100vh;font-size:15px;line-height:1.5}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+a{color:var(--hijau3)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.topbar{background:linear-gradient(120deg,var(--hijau) 0,var(--hijau3) 100%);color:#fff;box-shadow:0 2px 12px rgba(20,83,45,.25);position:sticky;top:0;z-index:20}
+.topbar .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:22px;flex:none}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:12px;opacity:.85}
+.userchip{display:flex;align-items:center;gap:8px;font-size:13px}
+.userchip .peran{background:rgba(255,255,255,.18);padding:2px 10px;border-radius:99px;font-weight:600;text-transform:capitalize}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;margin:4px 0 14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--garis);background:#fff;padding:8px 14px;border-radius:99px;cursor:pointer;white-space:nowrap;font-weight:600;color:#334155}
+.tab.aktif{background:var(--hijau2);color:#fff;border-color:var(--hijau2)}
+.card{background:#fff;border:1px solid var(--garis);border-radius:var(--radius);box-shadow:var(--bayang);padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card h3{margin:0 0 8px;font-size:16px}
+.sub{color:var(--abu);font-size:13px;margin:0 0 12px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:820px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.brand b{font-size:14px}.userchip .nm{display:none}}
+label.f{display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:4px}
+.inp{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff;outline:none;transition:.15s}
+.inp:focus{border-color:var(--hijau3);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.inp:disabled{background:var(--abu2);color:#475569}
+textarea.inp{min-height:90px;resize:vertical}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;transition:.15s;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-p{background:var(--hijau2);color:#fff}.btn-p:hover:not(:disabled){background:var(--hijau)}
+.btn-s{background:#fff;color:var(--hijau2);border:1px solid #bbf7d0}.btn-s:hover:not(:disabled){background:var(--mint2)}
+.btn-g{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px}
+.btn-m{background:var(--merah);color:#fff}
+.btn-e{background:var(--emas);color:#fff}
+.btn-b{background:var(--biru);color:#fff}
+.btn-sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.b-draft{background:var(--abu2);color:#475569}
+.b-dikirim{background:var(--biru2);color:var(--biru)}
+.b-perbaikan{background:var(--emas2);color:var(--emas)}
+.b-lolos{background:var(--mint);color:var(--hijau2)}
+.b-tidak_lolos{background:var(--merah2);color:var(--merah)}
+.b-kosong{background:#fff;color:#94a3b8;border:1px dashed #cbd5e1}
+.alert{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.al-i{background:var(--biru2);color:#1e3a8a}
+.al-w{background:var(--emas2);color:#78350f}
+.al-e{background:var(--merah2);color:#7f1d1d}
+.al-s{background:var(--mint);color:var(--hijau)}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{background:var(--mint2);color:var(--hijau);text-align:left;padding:9px 10px;border-bottom:2px solid #bbf7d0;white-space:nowrap;position:sticky;top:0}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--garis);vertical-align:top}
+table.t tr:hover td{background:#fafafa}
+.tbl{overflow:auto;border:1px solid var(--garis);border-radius:12px;max-height:70vh}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.stat{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px;box-shadow:var(--bayang)}
+.stat .n{font-size:26px;font-weight:800;color:var(--hijau2);line-height:1.1}
+.stat .l{font-size:12.5px;color:var(--abu);font-weight:600}
+.ind{border:1px solid var(--garis);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.ind .kd{display:inline-block;background:var(--hijau2);color:#fff;font-weight:800;font-size:12px;border-radius:6px;padding:2px 7px;margin-right:6px}
+.ind .judul{font-weight:700}
+.ind .wujud{background:var(--mint2);border-left:3px solid var(--daun);padding:6px 10px;border-radius:6px;font-size:13px;margin:8px 0}
+.ind .bukti{font-size:12.5px;color:var(--abu);margin-top:6px}
+.opsi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(max-width:700px){.opsi{grid-template-columns:1fr 1fr}}
+.op{border:1.5px solid var(--garis);background:#fff;border-radius:10px;padding:8px;text-align:left;cursor:pointer;font-size:12.5px;line-height:1.35;transition:.12s}
+.op b{display:block;font-size:15px;margin-bottom:2px}
+.op:hover:not(:disabled){border-color:#86efac}
+.op.pil{border-color:var(--hijau3);background:var(--mint);box-shadow:inset 0 0 0 1px var(--hijau3)}
+.op:disabled{cursor:default}
+.aspek-h{display:flex;align-items:center;gap:10px;margin:18px 0 8px}
+.aspek-h h3{margin:0;font-size:16px;color:var(--hijau)}
+.aspek-h .nil{margin-left:auto;font-weight:800;color:var(--hijau2)}
+.sumbar{position:sticky;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--garis);padding:10px 0;margin-top:10px;z-index:5}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--abu2);border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:600}
+.chip b{color:var(--hijau2)}
+.berkas{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--garis);border-radius:12px;padding:12px;margin-bottom:10px}
+.berkas .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:none;background:var(--abu2)}
+.berkas.ok .ic{background:var(--mint)}
+.check{display:flex;gap:8px;align-items:flex-start;padding:6px 0}
+.check .c{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none;font-weight:800}
+.c-ok{background:var(--mint);color:var(--hijau2)}.c-no{background:var(--merah2);color:var(--merah)}
+.login-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start;margin-top:12px}
+@media(max-width:860px){.login-hero{grid-template-columns:1fr}}
+.hero{background:linear-gradient(140deg,var(--hijau) 0,#065f46 60%,#0f766e 100%);color:#fff;border-radius:20px;padding:26px;box-shadow:var(--bayang);position:relative;overflow:hidden}
+.hero:after{content:'🌿';position:absolute;right:-10px;bottom:-30px;font-size:160px;opacity:.12}
+.hero h1{margin:6px 0 10px;font-size:26px;line-height:1.2}
+.hero p{opacity:.9;margin:0 0 10px}
+.hero .tl{display:grid;gap:8px;margin-top:14px}
+.hero .tl div{background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;padding:12px 18px;border-radius:12px;color:#fff;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:92vw}
+.t-ok{background:var(--hijau2)}.t-err{background:var(--merah)}
+.muted{color:var(--abu)}
+.small{font-size:12.5px}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;font-size:14px}
+.kv div:nth-child(odd){color:var(--abu);font-weight:600}
+@media(max-width:560px){.kv{grid-template-columns:1fr}.kv div:nth-child(odd){margin-top:6px}}
+.loader{display:grid;place-items:center;min-height:60vh;color:var(--abu)}
+.spin{width:34px;height:34px;border:4px solid #bbf7d0;border-top-color:var(--hijau3);border-radius:50%;animation:sp 0.8s linear infinite;margin-bottom:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.list-p{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--garis);border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer}
+.list-p:hover{border-color:#86efac;background:var(--mint2)}
+.list-p.nonaktif{opacity:.55;cursor:not-allowed}
+.footer{text-align:center;color:var(--abu);font-size:12px;padding:20px 0 30px}
+.rank{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--abu2);font-weight:800;font-size:13px}
+.r1{background:#fde68a;color:#78350f}.r2{background:#e2e8f0;color:#334155}.r3{background:#fed7aa;color:#7c2d12}
+hr.s{border:none;border-top:1px solid var(--garis);margin:14px 0}
+@media(max-width:560px){.sumbar .chips{display:none}.sumbar{padding:8px 0}}
+</style>
+</head>
+<body>
+<div id="root"><div class="loader"><div><div class="spin"></div>Memuat aplikasi…</div></div></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useCallback, useContext, createContext } = React;
+
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const SB_URL = 'https://llypthirfhydcttvlntf.supabase.co';
+const SB_KEY = 'sb_publishable_QKYToMdeY97TeGq4OVWdPA_CSRBdca2';
+const BUCKET = 'ekoteo';
+const sb = supabase.createClient(SB_URL, SB_KEY, {
+  auth: { storageKey: 'ekoteo-hab81-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const APP_URL = location.origin + location.pathname;
+
+/* =========================================================
+   DATA RUBRIK (sesuai Juknis)
+   ========================================================= */
+const JENIS = ['Madrasah', 'KUA', 'Kankemenag', 'Pondok Pesantren'];
+const JENJANG_MADRASAH = ['RA', 'MI', 'MTs', 'MA'];
+
+const RB12 = ['Belum ada', 'Insidental, atau menjangkau < 50% sasaran', 'Rutin, menjangkau 50–74% sasaran', 'Terencana, terdokumentasi, berjalan rutin, menjangkau ≥ 75% sasaran'];
+const BUKTI_B = 'Modul ajar, jadwal dan materi bimbingan/pengajian, daftar hadir, foto berketerangan tanggal, naskah khutbah atau materi penyuluhan, sertifikat pelatihan';
+
+const ASPEK = [
+  { kode: 'A', nama: 'Kebijakan dan Kelembagaan', bobot: 0.15, ind: [
+    { k: 'A1', t: 'Ekoteologi tercantum dalam visi, misi, dan rencana kerja satker', d: ['Tidak tercantum', 'Tercantum hanya di salah satu dokumen', 'Tercantum dalam visi/misi dan rencana kerja, tanpa target terukur', 'Tercantum dalam visi/misi dan rencana kerja 2026, dengan target terukur'], b: 'Dokumen visi-misi; RKT/RKAM/Renja 2026' },
+    { k: 'A2', t: 'Aturan internal perilaku ramah lingkungan', d: ['Tidak ada', 'Hanya imbauan, atau aturan ada tetapi tidak dijalankan', 'Ada 1 aturan tertulis yang dijalankan', 'Ada ≥ 2 aturan tertulis yang ditegakkan dan diawasi'], b: 'SK/SE/tata tertib; foto papan imbauan; catatan pengawasan' },
+    { k: 'A3', t: 'Tim atau penanggung jawab program ekoteologi', d: ['Tidak ada', 'Penanggung jawab ditunjuk tanpa SK', 'Tim ber-SK, laporan tidak rutin', 'Tim ber-SK dengan pembagian tugas dan laporan berkala'], b: 'SK tim; laporan kegiatan' },
+    { k: 'A4', t: 'Alokasi sumber daya', d: ['Tidak ada', 'Swadaya insidental atau menumpang kegiatan lain', 'Anggaran khusus dari satu sumber', 'Anggaran khusus di DIPA/RKAM/kas dan sumber lain (mitra, wakaf, infak, CSR)'], b: 'Kutipan DIPA/RKAM; bukti dukungan mitra' },
+  ]},
+  { kode: 'B', nama: 'Integrasi Ekoteologi dalam Layanan Inti', bobot: 0.25, ind: [
+    { k: 'B1', t: 'Nilai ekoteologi masuk ke dalam layanan utama', d: RB12, b: BUKTI_B, j: {
+      'Madrasah': 'Modul ajar memuat topik Cinta Lingkungan (Panca Cinta KBC) dan dalil ekologis lintas mata pelajaran',
+      'KUA': 'Materi ekoteologi dalam bimbingan perkawinan dan bimbingan remaja usia sekolah',
+      'Kankemenag': 'Surat edaran, arahan, atau pembinaan ekoteologi kepada satker binaan',
+      'Pondok Pesantren': 'Kajian fiqh al-bi\'ah, tafsir ayat kauniyah, atau kitab terkait lingkungan dalam pengajian' } },
+    { k: 'B2', t: 'Praktik dan pembiasaan langsung', d: RB12, b: BUKTI_B, j: {
+      'Madrasah': 'Projek atau kokurikuler lingkungan, kebun madrasah, pembiasaan harian',
+      'KUA': 'Gerakan catin menanam pohon ("satu nikah satu pohon"), layanan minim kertas',
+      'Kankemenag': 'Aksi bersama lintas satker: tanam pohon matoa, bersih sungai, Jumat bersih',
+      'Pondok Pesantren': 'Piket kebersihan, satu santri satu pohon, kebun/peternakan pesantren' } },
+    { k: 'B3', t: 'Dakwah dan penyuluhan ekoteologi kepada masyarakat', d: ['Belum ada', 'Dilaksanakan 1–2 kali setahun', 'Dilaksanakan setiap 2–3 bulan', 'Dilaksanakan ≥ 1 kali per bulan, terdokumentasi, dengan materi tertulis'], b: BUKTI_B, j: {
+      'Madrasah': 'Kegiatan bersama orang tua/komite, kampanye ke gampong sekitar',
+      'KUA': 'Penyuluh agama, khutbah Jumat, majelis taklim, pembinaan masjid/meunasah hijau',
+      'Kankemenag': 'Pembinaan khatib dan penyuluh, gerakan masjid/meunasah ramah lingkungan',
+      'Pondok Pesantren': 'Dakwah santri ke gampong, ceramah, khutbah' } },
+    { k: 'B4', t: 'Peningkatan kapasitas SDM', d: ['Belum ada', '< 25% SDM inti dilatih, atau hanya sosialisasi', '25–49% SDM inti telah dilatih', '≥ 50% SDM inti telah dilatih dan hasilnya diterapkan'], b: BUKTI_B, j: {
+      'Madrasah': 'Guru ikut pelatihan ekoteologi atau Adiwiyata',
+      'KUA': 'Penghulu dan penyuluh ikut pelatihan ekoteologi',
+      'Kankemenag': 'ASN ikut pelatihan ekoteologi',
+      'Pondok Pesantren': 'Ustaz/teungku dan pengurus ikut pelatihan ekoteologi' } },
+  ]},
+  { kode: 'C', nama: 'Pengelolaan Lingkungan Fisik', bobot: 0.25, ind: [
+    { k: 'C1', t: 'Penghijauan dan ruang terbuka hijau', d: ['Tidak ada', 'Ada tanaman, tidak tercatat', 'Tercatat, tingkat hidup 50–79% atau tanpa data perawatan', 'Penanaman 2026 tercatat (jumlah, jenis, lokasi, foto bertitik koordinat) dan ≥ 80% tanaman hidup'], b: 'Daftar tanaman; foto geotag; jadwal perawatan' },
+    { k: 'C2', t: 'Pengelolaan sampah', d: ['Belum ada', 'Tempat sampah terpilah tanpa pengolahan', 'Pemilahan dan satu bentuk pengolahan', 'Pemilahan ≥ 3 jenis, pengolahan (kompos, bank sampah, atau ecobrick), dan pembatasan plastik sekali pakai'], b: 'Foto sarana; buku bank sampah; aturan pembatasan plastik' },
+    { k: 'C3', t: 'Konservasi air', d: ['Tidak ada', 'Ada tetapi tidak berfungsi', '1 upaya berfungsi', '≥ 2 upaya berfungsi: biopori/sumur resapan, penampungan air hujan, daur ulang air wudu, keran hemat'], b: 'Foto atau video sarana yang berfungsi' },
+    { k: 'C4', t: 'Efisiensi energi', d: ['Belum ada', '1 langkah', '≥ 2 langkah, tanpa data tagihan', '≥ 2 langkah (LED, jadwal listrik/AC, panel surya, ventilasi alami) dan data tagihan listrik menurun'], b: 'Foto; tagihan listrik 2025 dan 2026' },
+    { k: 'C5', t: 'Kebersihan, sanitasi, dan kawasan tanpa rokok', d: ['Tidak terawat', 'Beberapa titik kotor atau rusak', 'Umumnya bersih, satu kekurangan', 'Toilet, tempat wudu, saluran air bersih dan terawat; ada jadwal piket; kawasan tanpa rokok ditegakkan'], b: 'Foto/video; jadwal piket; tanda kawasan tanpa rokok' },
+  ]},
+  { kode: 'D', nama: 'Partisipasi dan Budaya Hijau', bobot: 0.15, ind: [
+    { k: 'D1', t: 'Keterlibatan warga satker (ASN, guru, siswa, santri)', d: ['Hanya petugas tertentu', '< 50% warga terlibat', '50–74% warga terlibat', '≥ 75% warga terlibat dalam kegiatan terjadwal'], b: 'Jadwal piket/kegiatan; daftar hadir; foto' },
+    { k: 'D2', t: 'Keterlibatan masyarakat dan orang tua (gampong, komite, jamaah, majelis taklim)', d: ['Tidak ada', '1 kegiatan bersama', '2 kegiatan bersama', '≥ 3 kegiatan bersama pada 2026, berdampak ke lingkungan sekitar'], b: 'Undangan; daftar hadir; foto; testimoni tokoh gampong' },
+    { k: 'D3', t: 'Kemitraan (DLHK, BPBD, perguruan tinggi, Baitul Mal, perangkat gampong, swasta)', d: ['Tidak ada', 'Kerja sama insidental', '1 mitra tertulis, atau ≥ 2 mitra tanpa dokumen tertulis', '≥ 2 mitra dengan kerja sama tertulis dan kontribusi nyata'], b: 'MoU/PKS; surat dukungan; foto kegiatan bersama' },
+  ]},
+  { kode: 'E', nama: 'Inovasi, Dampak, dan Keberlanjutan', bobot: 0.20, ind: [
+    { k: 'E1', t: 'Inovasi ekoteologi', d: ['Tidak ada', 'Meniru tanpa modifikasi, atau masih rencana', 'Berjalan < 3 bulan, atau adaptasi dengan modifikasi berarti', 'Inovasi orisinal, terdokumentasi, berjalan ≥ 3 bulan, dan dapat direplikasi'], b: 'Deskripsi inovasi; foto/video proses' },
+    { k: 'E2', t: 'Dampak terukur', d: ['Tidak ada', '1 indikator, atau klaim tanpa angka', '2 indikator dengan data', '≥ 3 indikator dampak dengan data sebelum–sesudah'], b: 'Tabel data; rekap bulanan' },
+    { k: 'E3', t: 'Keberlanjutan dan rencana 2027', d: ['Tidak ada', 'Rencana hanya lisan', 'Rencana tertulis tanpa anggaran', 'Rencana 2027 tertulis dengan target, anggaran, dan penanggung jawab; program sudah melembaga'], b: 'Dokumen rencana kerja 2027' },
+    { k: 'E4', t: 'Publikasi dan berbagi praktik baik', d: ['Tidak ada', '1–2 publikasi, atau hanya akun pribadi', '≥ 3 publikasi', '≥ 3 publikasi di media resmi/massa dan pernah berbagi praktik ke satker lain'], b: 'Tautan berita; undangan narasumber' },
+  ]},
+];
+const SEMUA_IND = ASPEK.flatMap(a => a.ind.map(i => i.k));
+
+const KRIT_P = [
+  { k: 'P1', t: 'Pemahaman dasar teologis dan kebijakan ekoteologi', d: ['Tidak dapat menjelaskan', 'Penjelasan umum dan kurang tepat', 'Menjelaskan dengan cukup tepat', 'Menjelaskan dalil, nilai, dan kaitan dengan Asta Protas/KBC secara runtut dan tepat'] },
+  { k: 'P2', t: 'Konsistensi paparan dengan portofolio', d: ['Banyak klaim yang tidak sesuai', 'Ada beberapa klaim yang tidak didukung bukti', 'Sebagian besar sesuai', 'Seluruh klaim sesuai bukti'] },
+  { k: 'P3', t: 'Verifikasi lapangan melalui kamera', d: ['Tidak dapat ditunjukkan', 'Sedikit yang dapat ditunjukkan', 'Sebagian besar dapat ditunjukkan', 'Sarana dan kegiatan yang diminta juri dapat ditunjukkan dan berfungsi'] },
+  { k: 'P4', t: 'Kemampuan menjawab dan refleksi kendala', d: ['Tidak menjawab', 'Jawaban kurang tepat', 'Menjawab tepat, refleksi terbatas', 'Menjawab tepat, mengakui kendala, dan menyebut solusi'] },
+  { k: 'P5', t: 'Potensi replikasi dan keberlanjutan', d: ['Tidak ada', 'Sulit ditiru, atau rencana belum jelas', 'Dapat ditiru dengan penyesuaian', 'Praktik mudah ditiru satker lain dan didukung rencana yang jelas'] },
+];
+
+const BERKAS = [
+  { jenis: 'surat', label: 'Surat Usulan Kakankemenag', ket: 'Format 1 juknis, PDF bertanda tangan', ext: ['pdf'], ikon: '📨' },
+  { jenis: 'portofolio', label: 'Portofolio Ekoteologi', ket: 'Format 2 juknis, PDF maks. 20 halaman (di luar lampiran bukti), maks. 20 MB', ext: ['pdf'], ikon: '📘' },
+  { jenis: 'mandiri', label: 'Lembar Penilaian Mandiri', ket: 'Dibuat otomatis dari menu Penilaian Mandiri, atau unggah Excel/PDF sendiri', ext: ['xlsx', 'xls', 'pdf'], ikon: '📊' },
+  { jenis: 'pakta', label: 'Pakta Integritas', ket: 'Format 3 juknis, PDF bertanda tangan pimpinan satker bermaterai', ext: ['pdf'], ikon: '✍️' },
+];
+const MIME = { pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel' };
+
+const STATUS = {
+  draft: 'Draf', dikirim: 'Menunggu Verifikasi', perbaikan: 'Perlu Perbaikan', lolos: 'Lolos Verifikasi', tidak_lolos: 'Tidak Lolos'
+};
+const TAHAP = { pendaftaran: 'Pendaftaran & Unggah Berkas', tahap1: 'Penilaian Tahap I (Portofolio)', tahap2: 'Penilaian Tahap II (Presentasi)', selesai: 'Selesai / Penetapan' };
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const r2 = x => (x === null || x === undefined || isNaN(x)) ? null : Math.round(x * 100) / 100;
+const fmt = x => (x === null || x === undefined || isNaN(x)) ? '–' : (Math.round(x * 100) / 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+const tglWIB = iso => iso ? new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB' : '–';
+const tglPendek = iso => iso ? new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+const keInputWIB = iso => iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 16) : '';
+const dariInputWIB = v => v ? new Date(v + ':00+07:00').toISOString() : null;
+const ukuran = b => !b ? '' : b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.ceil(b / 1024) + ' KB';
+const errMsg = e => (e && (e.message || e.error_description || e.msg)) || String(e);
+const acak = n => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < n; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
+const slug = s => (s || '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
+
+function hitungT1(skor) {
+  const s = skor || {}; const out = {}; let total = 0;
+  ASPEK.forEach(a => {
+    const sum = a.ind.reduce((t, i) => t + (Number(s[i.k]) || 0), 0);
+    const v = sum / (a.ind.length * 4) * 100;
+    out[a.kode] = v; total += v * a.bobot;
+  });
+  out.total = total;
+  out.terisi = SEMUA_IND.filter(k => Number(s[k]) >= 1).length;
+  out.lengkap = out.terisi === SEMUA_IND.length;
+  return out;
+}
+function hitungT2(skor) {
+  const s = skor || {};
+  const sum = KRIT_P.reduce((t, p) => t + (Number(s[p.k]) || 0), 0);
+  const terisi = KRIT_P.filter(p => Number(s[p.k]) >= 1).length;
+  return { total: sum / 20 * 100, terisi, lengkap: terisi === KRIT_P.length };
+}
+
+async function bukaBerkas(path) {
+  const w = window.open('', '_blank');
+  try {
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 900);
+    if (error) throw error;
+    if (w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+  } catch (e) { if (w) w.close(); alert('Gagal membuka berkas: ' + errMsg(e)); }
+}
+
+function unduhXlsx(namaFile, sheets) {
+  const wb = XLSX.utils.book_new();
+  sheets.forEach(([nama, rows, lebar]) => {
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    if (lebar) ws['!cols'] = lebar.map(w => ({ wch: w }));
+    XLSX.utils.book_append_sheet(wb, ws, nama.slice(0, 31));
+  });
+  XLSX.writeFile(wb, namaFile);
+}
+
+function bukuMandiri(peserta, kabNama) {
+  const skor = peserta.skor_mandiri || {}; const h = hitungT1(skor);
+  const rows = [
+    ['LEMBAR PENILAIAN MANDIRI - LOMBA SATKER BERBASIS EKOTEOLOGI HAB KE-81'],
+    ['Kanwil Kementerian Agama Provinsi Aceh Tahun 2026'], [],
+    ['Kabupaten/Kota', kabNama], ['Nama Satker', peserta.nama_satker], ['Jenis Satker', peserta.jenis + (peserta.jenjang ? ' (' + peserta.jenjang + ')' : '')],
+    ['Pimpinan', peserta.pimpinan || ''], ['Dicetak', tglWIB(new Date().toISOString())], [],
+    ['Kode', 'Aspek', 'Indikator', 'Skor (1-4)', 'Deskriptor capaian', 'Bukti dukung'],
+  ];
+  ASPEK.forEach(a => a.ind.forEach(i => {
+    const v = Number(skor[i.k]) || 0;
+    rows.push([i.k, a.nama, i.t + (i.j && peserta.jenis ? ' - ' + i.j[peserta.jenis] : ''), v || '', v ? i.d[v - 1] : '', i.b]);
+  }));
+  rows.push([], ['REKAP NILAI ASPEK', '', '', 'Bobot', 'Nilai (0-100)']);
+  ASPEK.forEach(a => rows.push([a.kode, a.nama, '', (a.bobot * 100) + '%', r2(h[a.kode])]));
+  rows.push(['', 'NILAI TAHAP I (MANDIRI)', '', '100%', r2(h.total)]);
+  const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch: 8 }, { wch: 34 }, { wch: 70 }, { wch: 11 }, { wch: 60 }, { wch: 45 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Penilaian Mandiri');
+  return wb;
+}
+
+/* =========================================================
+   KONTEKS
+   ========================================================= */
+const Ctx = createContext(null);
+const useApp = () => useContext(Ctx);
+
+function Toast({ t }) { if (!t) return null; return <div className={'toast ' + (t.err ? 't-err' : 't-ok')}>{t.msg}</div>; }
+function Loader({ teks }) { return <div className="loader"><div style={{ textAlign: 'center' }}><div className="spin" style={{ margin: '0 auto 10px' }}></div>{teks || 'Memuat…'}</div></div>; }
+function Badge({ s }) { return <span className={'badge b-' + (s || 'kosong')}>{s ? STATUS[s] : 'Belum mendaftar'}</span>; }
+function Tabs({ items, val, set }) {
+  return <div className="tabs">{items.map(([k, l]) => <button key={k} className={'tab' + (val === k ? ' aktif' : '')} onClick={() => set(k)}>{l}</button>)}</div>;
+}
+
+/* =========================================================
+   RUBRIK
+   ========================================================= */
+function Rubrik({ skor, setSkor, jenis, ro }) {
+  const h = hitungT1(skor);
+  return <div>
+    {ASPEK.map(a => <div key={a.kode}>
+      <div className="aspek-h"><h3>Aspek {a.kode}. {a.nama}</h3><span className="badge b-lolos">Bobot {a.bobot * 100}%</span><span className="nil">{fmt(h[a.kode])}</span></div>
+      {a.ind.map(i => <div className="ind" key={i.k}>
+        <div><span className="kd">{i.k}</span><span className="judul">{i.t}</span></div>
+        {i.j && <div className="wujud"><b>Wujud untuk {jenis || 'jenis satker'}:</b> {jenis ? i.j[jenis] : 'Pilih jenis satker terlebih dahulu.'}</div>}
+        <div className="opsi">
+          {[1, 2, 3, 4].map(v => <button key={v} type="button" disabled={ro} className={'op' + (Number(skor[i.k]) === v ? ' pil' : '')}
+            onClick={() => setSkor({ ...skor, [i.k]: v })}><b>{v}</b>{i.d[v - 1]}</button>)}
+        </div>
+        <div className="bukti">Bukti dukung: {i.b}</div>
+      </div>)}
+    </div>)}
+  </div>;
+}
+function RingkasT1({ skor, label }) {
+  const h = hitungT1(skor);
+  return <div className="row">
+    <div className="chips">{ASPEK.map(a => <span className="chip" key={a.kode}>{a.kode} <b>{fmt(h[a.kode])}</b></span>)}</div>
+    <span className="sp"></span>
+    <span className="small muted">{h.terisi}/{SEMUA_IND.length} indikator</span>
+    <span className="badge b-lolos" style={{ fontSize: 14 }}>{label || 'Nilai'}: {fmt(h.total)}</span>
+  </div>;
+}
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+function Masuk() {
+  const { notify } = useApp();
+  const [mode, setMode] = useState('masuk');
+  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [pw2, setPw2] = useState('');
+  const [busy, setBusy] = useState(false); const [info, setInfo] = useState(null);
+
+  async function kirim(e) {
+    e.preventDefault(); setBusy(true); setInfo(null);
+    try {
+      if (mode === 'masuk') {
+        const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pw });
+        if (error) throw error;
+      } else if (mode === 'daftar') {
+        if (pw.length < 6) throw new Error('Kata sandi minimal 6 karakter');
+        if (pw !== pw2) throw new Error('Konfirmasi kata sandi tidak sama');
+        const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pw, options: { emailRedirectTo: APP_URL } });
+        if (error) throw error;
+        if (!data.session) setInfo({ t: 's', m: 'Akun dibuat. Silakan buka email Anda dan klik tautan konfirmasi, lalu kembali ke sini untuk masuk.' });
+      } else {
+        const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: APP_URL });
+        if (error) throw error;
+        setInfo({ t: 's', m: 'Tautan atur ulang kata sandi telah dikirim ke email Anda.' });
+      }
+    } catch (er) {
+      let m = errMsg(er);
+      if (/Invalid login/i.test(m)) m = 'Email atau kata sandi salah';
+      if (/already registered/i.test(m)) m = 'Email ini sudah punya akun. Silakan pilih "Masuk" dengan kata sandi yang sama, atau "Lupa Sandi" bila lupa.';
+      if (/Email not confirmed/i.test(m)) m = 'Email belum dikonfirmasi. Cek kotak masuk/spam email Anda.';
+      setInfo({ t: 'e', m });
+    }
+    setBusy(false);
+  }
+
+  return <div className="wrap">
+    <div className="login-hero">
+      <div className="hero">
+        <div className="badge" style={{ background: 'rgba(255,255,255,.18)', color: '#fff' }}>Hari Amal Bakti ke-81 Kementerian Agama</div>
+        <h1>Lomba Satuan Kerja Berbasis Ekoteologi</h1>
+        <p>Tingkat Provinsi Aceh Tahun 2026 · Kanwil Kementerian Agama Provinsi Aceh</p>
+        <p><i>"Merawat Bumi sebagai Ibadah, Berdampak untuk Negeri"</i></p>
+        <div className="tl">
+          <div>📌 Peserta: 1 satker terbaik per kabupaten/kota (Madrasah, KUA, Kankemenag, atau Pondok Pesantren)</div>
+          <div>📤 Batas unggah berkas: Senin, 21 Desember 2026 pukul 23.59 WIB</div>
+          <div>🧑‍⚖️ Tahap I portofolio: 22–24 Des · Tahap II presentasi: 28–29 Des 2026</div>
+          <div>🏆 Penyerahan penghargaan: Upacara HAB ke-81, 3 Januari 2027</div>
+        </div>
+      </div>
+      <div className="card">
+        <Tabs items={[['masuk', 'Masuk'], ['daftar', 'Buat Akun'], ['lupa', 'Lupa Sandi']]} val={mode} set={m => { setMode(m); setInfo(null); }} />
+        <form onSubmit={kirim} className="grid">
+          {info && <div className={'alert al-' + info.t} style={{ margin: 0 }}>{info.m}</div>}
+          <div><label className="f">Email</label><input className="inp" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="nama@gmail.com" /></div>
+          {mode !== 'lupa' && <div><label className="f">Kata sandi</label><input className="inp" type="password" required value={pw} onChange={e => setPw(e.target.value)} /></div>}
+          {mode === 'daftar' && <div><label className="f">Ulangi kata sandi</label><input className="inp" type="password" required value={pw2} onChange={e => setPw2(e.target.value)} /></div>}
+          <button className="btn btn-p" disabled={busy}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Buat Akun' : 'Kirim Tautan'}</button>
+          <div className="small muted">
+            {mode === 'daftar' ? 'Setelah akun dibuat dan masuk, Anda akan diminta memasukkan KODE AKSES dari panitia (operator kab/kota, juri, atau panitia).' :
+              'Belum punya akun? Pilih "Buat Akun", lalu masukkan kode akses dari panitia.'}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>;
+}
+
+function SandiBaru({ selesai }) {
+  const [pw, setPw] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  async function simpan(e) {
+    e.preventDefault(); setBusy(true); setErr('');
+    const { error } = await sb.auth.updateUser({ password: pw });
+    setBusy(false); if (error) setErr(errMsg(error)); else selesai();
+  }
+  return <div className="wrap" style={{ maxWidth: 460 }}><div className="card" style={{ marginTop: 30 }}>
+    <h2>Atur Kata Sandi Baru</h2><p className="sub">Masukkan kata sandi baru untuk akun Anda.</p>
+    <form onSubmit={simpan} className="grid">
+      {err && <div className="alert al-e">{err}</div>}
+      <input className="inp" type="password" minLength={6} required value={pw} onChange={e => setPw(e.target.value)} placeholder="Minimal 6 karakter" />
+      <button className="btn btn-p" disabled={busy}>Simpan</button>
+    </form>
+  </div></div>;
+}
+
+function Aktivasi({ session, selesai }) {
+  const [kode, setKode] = useState(''); const [nama, setNama] = useState(''); const [hp, setHp] = useState('');
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  async function kirim(e) {
+    e.preventDefault(); setBusy(true); setErr('');
+    const { error } = await sb.rpc('ekoteo_klaim_kode', { p_kode: kode.trim(), p_nama: nama.trim(), p_hp: hp.trim() });
+    setBusy(false); if (error) setErr(errMsg(error)); else selesai();
+  }
+  return <div className="wrap" style={{ maxWidth: 520 }}><div className="card" style={{ marginTop: 24 }}>
+    <h2>Aktivasi Akses</h2>
+    <p className="sub">Masuk sebagai <b>{session.user.email}</b>. Masukkan kode akses yang diberikan panitia. Kode menentukan peran Anda: operator kabupaten/kota, juri, atau panitia.</p>
+    <form onSubmit={kirim} className="grid">
+      {err && <div className="alert al-e">{err}</div>}
+      <div><label className="f">Kode akses</label><input className="inp" required value={kode} onChange={e => setKode(e.target.value.toUpperCase())} placeholder="contoh: EKO-03-AB12" style={{ letterSpacing: 1, fontWeight: 700 }} /></div>
+      <div><label className="f">Nama lengkap</label><input className="inp" required value={nama} onChange={e => setNama(e.target.value)} /></div>
+      <div><label className="f">Nomor HP/WA</label><input className="inp" required value={hp} onChange={e => setHp(e.target.value)} placeholder="08xx" /></div>
+      <button className="btn btn-p" disabled={busy}>{busy ? 'Memproses…' : 'Aktifkan'}</button>
+      <button type="button" className="btn btn-s" onClick={() => sb.auth.signOut()}>Keluar / ganti akun</button>
+    </form>
+  </div></div>;
+}
+
+/* =========================================================
+   OPERATOR KAB/KOTA
+   ========================================================= */
+function Operator() {
+  const { profil, kab, set, notify } = useApp();
+  const [tab, setTab] = useState('beranda');
+  const [p, setP] = useState(undefined); const [berkas, setBerkas] = useState({});
+  const kabNama = kab[profil.kabkota_id] || '';
+
+  const muat = useCallback(async () => {
+    const { data, error } = await sb.from('ekoteo_peserta').select('*').eq('kabkota_id', profil.kabkota_id).maybeSingle();
+    if (error) { notify(errMsg(error), true); return; }
+    setP(data || null);
+    if (data) {
+      const { data: b } = await sb.from('ekoteo_berkas').select('*').eq('peserta_id', data.id);
+      const m = {}; (b || []).forEach(x => m[x.jenis] = x); setBerkas(m);
+    } else setBerkas({});
+  }, [profil.kabkota_id]);
+  useEffect(() => { muat(); }, [muat]);
+
+  if (p === undefined) return <Loader />;
+  const lewat = set && set.batas_unggah && new Date() > new Date(set.batas_unggah);
+  const bisaEdit = !lewat && (!p || ['draft', 'perbaikan'].includes(p.status));
+  const props = { p, berkas, muat, bisaEdit, kabNama, lewat, setTab };
+
+  return <div className="wrap">
+    <Tabs val={tab} set={setTab} items={[['beranda', '🏠 Beranda'], ['data', '🏫 Data Satker'], ['berkas', '📎 Berkas'], ['mandiri', '📝 Penilaian Mandiri'], ['kirim', '🚀 Kirim']]} />
+    {tab === 'beranda' && <OpBeranda {...props} />}
+    {tab === 'data' && <OpData {...props} />}
+    {tab === 'berkas' && <OpBerkas {...props} />}
+    {tab === 'mandiri' && <OpMandiri {...props} />}
+    {tab === 'kirim' && <OpKirim {...props} />}
+  </div>;
+}
+
+function syaratKirim(p, berkas) {
+  const dataOk = !!(p && p.nama_satker && p.jenis && p.pimpinan && p.alamat && p.narahubung && p.hp);
+  const videoOk = !!(p && p.link_video && /^https?:\/\//i.test(p.link_video));
+  const mandiriOk = !!(p && hitungT1(p.skor_mandiri).lengkap);
+  return [
+    ['Data satker lengkap (nama, jenis, alamat, pimpinan, narahubung, HP)', dataOk],
+    ['Tautan video profil 3–5 menit diisi', videoOk],
+    ['Penilaian mandiri 20 indikator terisi', mandiriOk],
+    ...BERKAS.map(b => ['Berkas: ' + b.label, !!berkas[b.jenis]]),
+  ];
+}
+
+function OpBeranda({ p, berkas, kabNama, lewat, setTab }) {
+  const { set, profil } = useApp();
+  const sy = syaratKirim(p, berkas); const ok = sy.filter(x => x[1]).length;
+  return <>
+    {set && set.pengumuman && <div className="alert al-i">📢 {set.pengumuman}</div>}
+    <div className="card">
+      <div className="row"><div><h2>Kankemenag {kabNama}</h2><p className="sub" style={{ margin: 0 }}>Operator: {profil.nama}</p></div><span className="sp"></span><Badge s={p && p.status} /></div>
+      <hr className="s" />
+      <div className="grid g3">
+        <div className="stat"><div className="n">{ok}/{sy.length}</div><div className="l">Kelengkapan syarat kirim</div></div>
+        <div className="stat"><div className="n" style={{ fontSize: 16 }}>{set ? tglWIB(set.batas_unggah) : '–'}</div><div className="l">Batas unggah {lewat && <b style={{ color: 'var(--merah)' }}>(sudah lewat)</b>}</div></div>
+        <div className="stat"><div className="n">{p ? fmt(hitungT1(p.skor_mandiri).total) : '–'}</div><div className="l">Nilai penilaian mandiri</div></div>
+      </div>
+      {p && p.status === 'perbaikan' && <div className="alert al-w" style={{ marginTop: 12 }}><b>Perlu perbaikan dari verifikator:</b><br />{p.catatan_verifikasi || '-'}<br /><span className="small">Perbaiki data/berkas, lalu kirim ulang dari menu Kirim.</span></div>}
+      {p && p.status === 'tidak_lolos' && <div className="alert al-e" style={{ marginTop: 12 }}><b>Catatan verifikator:</b> {p.catatan_verifikasi || '-'}</div>}
+      {p && p.status === 'lolos' && <div className="alert al-s" style={{ marginTop: 12 }}>✅ Satker Anda <b>lolos verifikasi administrasi</b> dan masuk penilaian dewan juri.{p.nominator ? ' 🎉 Satker Anda terpilih sebagai NOMINATOR Tahap II (presentasi daring). Jadwal presentasi akan diumumkan panitia.' : ''}</div>}
+      {p && p.status === 'dikirim' && <div className="alert al-i" style={{ marginTop: 12 }}>Berkas sudah dikirim pada {tglWIB(p.dikirim_pada)} dan sedang menunggu verifikasi panitia.</div>}
+    </div>
+    <div className="card">
+      <h3>Langkah pendaftaran</h3>
+      {[['data', '1. Isi data satker terpilih hasil seleksi kab/kota'], ['berkas', '2. Unggah surat usulan, portofolio, dan pakta integritas (PDF)'], ['mandiri', '3. Isi penilaian mandiri 20 indikator, lalu buat lembarnya otomatis'], ['kirim', '4. Periksa kelengkapan dan kirim ke panitia']].map(([t, l]) =>
+        <div key={t} className="list-p" onClick={() => setTab(t)}><span style={{ flex: 1 }}>{l}</span><span>›</span></div>)}
+      <p className="small muted" style={{ marginBottom: 0 }}>Setelah dikirim, data terkunci. Jika verifikator meminta perbaikan, data akan terbuka kembali.</p>
+    </div>
+  </>;
+}
+
+function OpData({ p, muat, bisaEdit, kabNama }) {
+  const { profil, notify } = useApp();
+  const kosong = { nama_satker: '', jenis: '', jenjang: '', alamat: '', pimpinan: '', nip_pimpinan: '', narahubung: profil.nama, hp: profil.hp || '', email: '', link_video: '', ringkasan: '' };
+  const [f, setF] = useState(() => p ? { ...kosong, ...Object.fromEntries(Object.keys(kosong).map(k => [k, p[k] ?? ''])) } : kosong);
+  const [busy, setBusy] = useState(false);
+  const u = k => e => setF({ ...f, [k]: e.target.value });
+
+  async function simpan(e) {
+    e.preventDefault(); setBusy(true);
+    try {
+      const row = { ...f, jenjang: f.jenis === 'Madrasah' ? f.jenjang : (f.jenis === 'Pondok Pesantren' ? f.jenjang : null) };
+      if (p) { const { error } = await sb.from('ekoteo_peserta').update(row).eq('id', p.id); if (error) throw error; }
+      else { const { error } = await sb.from('ekoteo_peserta').insert({ ...row, kabkota_id: profil.kabkota_id }); if (error) throw error; }
+      notify('Data satker tersimpan'); await muat();
+    } catch (er) { notify(errMsg(er), true); }
+    setBusy(false);
+  }
+  return <form className="card" onSubmit={simpan}>
+    <h2>Data Satker Peserta</h2>
+    <p className="sub">Satker terbaik hasil seleksi internal Kankemenag {kabNama}. Satu kabupaten/kota hanya mengirim satu satker.</p>
+    {!bisaEdit && <div className="alert al-w">Data terkunci (sudah dikirim atau melewati batas waktu).</div>}
+    <fieldset disabled={!bisaEdit} style={{ border: 0, padding: 0, margin: 0 }} className="grid g2">
+      <div style={{ gridColumn: '1/-1' }}><label className="f">Nama satker *</label><input className="inp" required value={f.nama_satker} onChange={u('nama_satker')} placeholder="contoh: MIN 5 Aceh Besar / KUA Kecamatan Darul Imarah" /></div>
+      <div><label className="f">Jenis satker *</label>
+        <select className="inp" required value={f.jenis} onChange={u('jenis')}><option value="">— pilih —</option>{JENIS.map(j => <option key={j}>{j}</option>)}</select></div>
+      <div><label className="f">{f.jenis === 'Pondok Pesantren' ? 'Nomor statistik/NSPP' : 'Jenjang'}</label>
+        {f.jenis === 'Madrasah' ? <select className="inp" value={f.jenjang} onChange={u('jenjang')}><option value="">— pilih —</option>{JENJANG_MADRASAH.map(j => <option key={j}>{j}</option>)}</select>
+          : <input className="inp" value={f.jenjang} onChange={u('jenjang')} disabled={!['Pondok Pesantren'].includes(f.jenis)} placeholder={f.jenis === 'Pondok Pesantren' ? 'NSPP' : 'tidak perlu diisi'} />}</div>
+      <div style={{ gridColumn: '1/-1' }}><label className="f">Alamat lengkap *</label><input className="inp" required value={f.alamat} onChange={u('alamat')} /></div>
+      <div><label className="f">Nama pimpinan satker *</label><input className="inp" required value={f.pimpinan} onChange={u('pimpinan')} /></div>
+      <div><label className="f">NIP pimpinan</label><input className="inp" value={f.nip_pimpinan} onChange={u('nip_pimpinan')} /></div>
+      <div><label className="f">Narahubung (penanggung jawab program) *</label><input className="inp" required value={f.narahubung} onChange={u('narahubung')} /></div>
+      <div><label className="f">HP/WA narahubung *</label><input className="inp" required value={f.hp} onChange={u('hp')} /></div>
+      <div><label className="f">Email satker</label><input className="inp" type="email" value={f.email} onChange={u('email')} /></div>
+      <div><label className="f">Tautan video profil (YouTube unlisted / Google Drive) *</label><input className="inp" type="url" value={f.link_video} onChange={u('link_video')} placeholder="https://..." /></div>
+      <div style={{ gridColumn: '1/-1' }}><label className="f">Ringkasan 3–5 program ekoteologi utama 2026</label><textarea className="inp" value={f.ringkasan} onChange={u('ringkasan')} placeholder="1. Gerakan satu siswa satu pohon …&#10;2. Bank sampah …" /></div>
+    </fieldset>
+    {bisaEdit && <div className="row" style={{ marginTop: 14 }}><span className="sp"></span><button className="btn btn-p" disabled={busy}>{busy ? 'Menyimpan…' : '💾 Simpan Data'}</button></div>}
+  </form>;
+}
+
+function OpBerkas({ p, berkas, muat, bisaEdit, kabNama, setTab }) {
+  const { notify } = useApp();
+  const [busy, setBusy] = useState('');
+  if (!p) return <div className="card"><div className="alert al-w" style={{ margin: 0 }}>Isi dan simpan <a href="#" onClick={e => { e.preventDefault(); setTab('data'); }}>Data Satker</a> terlebih dahulu sebelum mengunggah berkas.</div></div>;
+
+  async function unggah(b, file) {
+    if (!file) return;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!b.ext.includes(ext)) { notify('Format harus ' + b.ext.join('/').toUpperCase(), true); return; }
+    if (file.size > 20 * 1048576) { notify('Ukuran berkas maksimal 20 MB', true); return; }
+    setBusy(b.jenis);
+    try {
+      const path = `${p.kabkota_id}/${b.jenis}_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: MIME[ext] || file.type, upsert: false });
+      if (error) throw error;
+      const nama = `EKOTEO_${slug(kabNama)}_${slug(p.nama_satker).slice(0, 20)}_${b.jenis.toUpperCase()}.${ext}`;
+      const { error: e2 } = await sb.from('ekoteo_berkas').upsert({ peserta_id: p.id, jenis: b.jenis, path, nama_file: nama, ukuran: file.size }, { onConflict: 'peserta_id,jenis' });
+      if (e2) { await sb.storage.from(BUCKET).remove([path]); throw e2; }
+      const lama = berkas[b.jenis]; if (lama && lama.path !== path) await sb.storage.from(BUCKET).remove([lama.path]);
+      notify(b.label + ' berhasil diunggah'); await muat();
+    } catch (er) { notify('Gagal unggah: ' + errMsg(er), true); }
+    setBusy('');
+  }
+  async function hapus(b) {
+    if (!confirm('Hapus ' + b.label + '?')) return;
+    const x = berkas[b.jenis];
+    const { error } = await sb.from('ekoteo_berkas').delete().eq('id', x.id);
+    if (error) { notify(errMsg(error), true); return; }
+    await sb.storage.from(BUCKET).remove([x.path]); notify('Berkas dihapus'); muat();
+  }
+  return <div className="card">
+    <h2>Unggah Berkas</h2>
+    <p className="sub">Format PDF (lembar mandiri boleh Excel), maksimal 20 MB per berkas. Video tidak diunggah di sini; cukup tautannya di Data Satker.</p>
+    {!bisaEdit && <div className="alert al-w">Berkas terkunci (sudah dikirim atau melewati batas waktu).</div>}
+    {BERKAS.map(b => { const x = berkas[b.jenis]; return <div key={b.jenis} className={'berkas' + (x ? ' ok' : '')}>
+      <div className="ic">{x ? '✅' : b.ikon}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <b>{b.label}</b><div className="small muted">{b.ket}</div>
+        {x && <div className="small" style={{ marginTop: 4 }}>{x.nama_file} · {ukuran(x.ukuran)} · {tglPendek(x.uploaded_at)}</div>}
+        <div className="row" style={{ marginTop: 8 }}>
+          {x && <button className="btn btn-s btn-sm" onClick={() => bukaBerkas(x.path)}>👁️ Lihat</button>}
+          {bisaEdit && <label className="btn btn-p btn-sm" style={{ opacity: busy ? .6 : 1 }}>
+            {busy === b.jenis ? 'Mengunggah…' : x ? '🔄 Ganti' : '⬆️ Unggah'}
+            <input type="file" hidden disabled={!!busy} accept={b.ext.map(e => '.' + e).join(',')} onChange={e => { unggah(b, e.target.files[0]); e.target.value = ''; }} /></label>}
+          {bisaEdit && x && <button className="btn btn-sm" style={{ background: 'var(--merah2)', color: 'var(--merah)' }} onClick={() => hapus(b)}>Hapus</button>}
+          {b.jenis === 'mandiri' && bisaEdit && <button className="btn btn-s btn-sm" onClick={() => setTab('mandiri')}>📝 Buat dari Penilaian Mandiri</button>}
+        </div>
+      </div>
+    </div>; })}
+  </div>;
+}
+
+function OpMandiri({ p, berkas, muat, bisaEdit, kabNama, setTab }) {
+  const { notify } = useApp();
+  const [skor, setSkor] = useState(() => (p && p.skor_mandiri) || {});
+  const [busy, setBusy] = useState(false);
+  if (!p) return <div className="card"><div className="alert al-w" style={{ margin: 0 }}>Isi dan simpan <a href="#" onClick={e => { e.preventDefault(); setTab('data'); }}>Data Satker</a> terlebih dahulu.</div></div>;
+
+  async function simpan(buatLembar) {
+    setBusy(true);
+    try {
+      const { error } = await sb.from('ekoteo_peserta').update({ skor_mandiri: skor }).eq('id', p.id);
+      if (error) throw error;
+      if (buatLembar) {
+        if (!hitungT1(skor).lengkap) throw new Error('Lengkapi semua 20 indikator sebelum membuat lembar');
+        const wb = bukuMandiri({ ...p, skor_mandiri: skor }, kabNama);
+        const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const path = `${p.kabkota_id}/mandiri_${Date.now()}.xlsx`;
+        const { error: e1 } = await sb.storage.from(BUCKET).upload(path, new Blob([buf], { type: MIME.xlsx }), { contentType: MIME.xlsx });
+        if (e1) throw e1;
+        const nama = `EKOTEO_${slug(kabNama)}_${slug(p.nama_satker).slice(0, 20)}_MANDIRI.xlsx`;
+        const { error: e2 } = await sb.from('ekoteo_berkas').upsert({ peserta_id: p.id, jenis: 'mandiri', path, nama_file: nama, ukuran: buf.byteLength }, { onConflict: 'peserta_id,jenis' });
+        if (e2) { await sb.storage.from(BUCKET).remove([path]); throw e2; }
+        const lama = berkas.mandiri; if (lama) await sb.storage.from(BUCKET).remove([lama.path]);
+        notify('Penilaian mandiri tersimpan dan lembarnya sudah masuk ke Berkas');
+      } else notify('Penilaian mandiri tersimpan');
+      await muat();
+    } catch (er) { notify(errMsg(er), true); }
+    setBusy(false);
+  }
+  return <div className="card">
+    <h2>Penilaian Mandiri</h2>
+    <p className="sub">Nilai satker Anda sendiri secara jujur dengan rubrik yang sama dengan dewan juri. Skor tanpa bukti di portofolio akan dinilai 1 oleh juri.</p>
+    {!p.jenis && <div className="alert al-w">Pilih jenis satker di Data Satker agar wujud indikator aspek B tampil sesuai.</div>}
+    <Rubrik skor={skor} setSkor={setSkor} jenis={p.jenis} ro={!bisaEdit} />
+    <div className="sumbar"><RingkasT1 skor={skor} label="Nilai mandiri" />
+      <div className="row" style={{ marginTop: 8 }}>
+        <button className="btn btn-s btn-sm" type="button" onClick={() => { const wb = bukuMandiri({ ...p, skor_mandiri: skor }, kabNama); XLSX.writeFile(wb, `EKOTEO_${slug(kabNama)}_MANDIRI.xlsx`); }}>⬇️ Unduh Excel</button>
+        <span className="sp"></span>
+        {bisaEdit && <><button className="btn btn-s" disabled={busy} onClick={() => simpan(false)}>💾 Simpan</button>
+          <button className="btn btn-p" disabled={busy} onClick={() => simpan(true)}>📊 Simpan & Jadikan Berkas</button></>}
+      </div>
+    </div>
+  </div>;
+}
+
+function OpKirim({ p, berkas, muat, bisaEdit, lewat }) {
+  const { notify } = useApp();
+  const [setuju, setSetuju] = useState(false); const [busy, setBusy] = useState(false);
+  const sy = syaratKirim(p, berkas); const siap = sy.every(x => x[1]);
+  async function kirim() {
+    if (!confirm('Kirim pendaftaran sekarang? Setelah dikirim, data dan berkas tidak dapat diubah kecuali diminta perbaikan oleh verifikator.')) return;
+    setBusy(true);
+    const { error } = await sb.from('ekoteo_peserta').update({ status: 'dikirim' }).eq('id', p.id);
+    setBusy(false); if (error) notify(errMsg(error), true); else { notify('Pendaftaran berhasil dikirim'); muat(); }
+  }
+  return <div className="card">
+    <h2>Periksa & Kirim</h2>
+    <p className="sub">Semua syarat harus terpenuhi sebelum pendaftaran dapat dikirim.</p>
+    {sy.map(([l, ok]) => <div className="check" key={l}><span className={'c ' + (ok ? 'c-ok' : 'c-no')}>{ok ? '✓' : '✕'}</span><span>{l}</span></div>)}
+    <hr className="s" />
+    {p && !['draft', 'perbaikan'].includes(p.status) ? <div className="alert al-s">Pendaftaran sudah dikirim pada {tglWIB(p.dikirim_pada)}. Status: <Badge s={p.status} /></div>
+      : lewat ? <div className="alert al-e">Batas waktu unggah sudah berakhir.</div>
+        : <>
+          <label className="check" style={{ cursor: 'pointer' }}><input type="checkbox" checked={setuju} onChange={e => setSetuju(e.target.checked)} style={{ marginTop: 4 }} />
+            <span>Kami menyatakan seluruh data, berkas, foto, dan video adalah benar, asli, dan merupakan kegiatan satker kami sendiri, sesuai pakta integritas yang diunggah.</span></label>
+          <button className="btn btn-p" style={{ marginTop: 10 }} disabled={!siap || !setuju || busy || !bisaEdit} onClick={kirim}>🚀 {p && p.status === 'perbaikan' ? 'Kirim Ulang Perbaikan' : 'Kirim Pendaftaran'}</button>
+        </>}
+  </div>;
+}
+
+/* =========================================================
+   ADMIN / PANITIA
+   ========================================================= */
+function Admin() {
+  const [tab, setTab] = useState('dasbor');
+  const [d, setD] = useState(null);
+  const { notify } = useApp();
+  const muat = useCallback(async () => {
+    const [ps, bk, nl, pf, kd] = await Promise.all([
+      sb.from('ekoteo_peserta').select('*').order('kabkota_id'),
+      sb.from('ekoteo_berkas').select('*'),
+      sb.from('ekoteo_nilai').select('*'),
+      sb.from('ekoteo_profil').select('*').order('created_at'),
+      sb.from('ekoteo_kode').select('*').order('peran').order('kabkota_id').order('kode'),
+    ]);
+    const e = [ps, bk, nl, pf, kd].find(x => x.error); if (e) notify(errMsg(e.error), true);
+    setD({ peserta: ps.data || [], berkas: bk.data || [], nilai: nl.data || [], profil: pf.data || [], kode: kd.data || [] });
+  }, []);
+  useEffect(() => { muat(); }, [muat]);
+  if (!d) return <Loader />;
+  const props = { d, muat };
+  return <div className="wrap">
+    <Tabs val={tab} set={setTab} items={[['dasbor', '📊 Dasbor'], ['verif', '✅ Verifikasi'], ['rekap', '🏆 Nilai & Peringkat'], ['kode', '🔑 Kode Akses'], ['pengguna', '👥 Pengguna & Juri'], ['atur', '⚙️ Pengaturan']]} />
+    <div className="row" style={{ marginTop: -6, marginBottom: 10 }}><span className="sp"></span><button className="btn btn-s btn-sm" onClick={muat}>🔄 Muat ulang data</button></div>
+    {tab === 'dasbor' && <AdmDasbor {...props} />}
+    {tab === 'verif' && <AdmVerif {...props} />}
+    {tab === 'rekap' && <AdmRekap {...props} />}
+    {tab === 'kode' && <AdmKode {...props} />}
+    {tab === 'pengguna' && <AdmPengguna {...props} />}
+    {tab === 'atur' && <AdmAtur {...props} />}
+  </div>;
+}
+
+function AdmDasbor({ d }) {
+  const { kab, set } = useApp();
+  const byKab = Object.fromEntries(d.peserta.map(p => [p.kabkota_id, p]));
+  const jb = pid => d.berkas.filter(b => b.peserta_id === pid).length;
+  const hit = s => d.peserta.filter(p => p.status === s).length;
+  const opKab = new Set(d.profil.filter(p => p.peran === 'operator').map(p => p.kabkota_id));
+  const jenisCount = JENIS.map(j => [j, d.peserta.filter(p => p.jenis === j).length]);
+  return <>
+    <div className="alert al-i">Tahap aktif: <b>{set ? TAHAP[set.tahap] : '-'}</b> · Batas unggah: {set ? tglWIB(set.batas_unggah) : '-'}</div>
+    <div className="grid g4" style={{ marginBottom: 14 }}>
+      <div className="stat"><div className="n">{opKab.size}/23</div><div className="l">Kab/kota punya operator aktif</div></div>
+      <div className="stat"><div className="n">{d.peserta.length}/23</div><div className="l">Satker terdaftar</div></div>
+      <div className="stat"><div className="n">{hit('dikirim')}</div><div className="l">Menunggu verifikasi</div></div>
+      <div className="stat"><div className="n">{hit('lolos')}</div><div className="l">Lolos verifikasi</div></div>
+    </div>
+    <div className="card"><div className="chips">{jenisCount.map(([j, n]) => <span className="chip" key={j}>{j}: <b>{n}</b></span>)}
+      <span className="chip">Draf: <b>{hit('draft')}</b></span><span className="chip">Perbaikan: <b>{hit('perbaikan')}</b></span><span className="chip">Tidak lolos: <b>{hit('tidak_lolos')}</b></span></div></div>
+    <div className="card">
+      <h3>Status 23 Kabupaten/Kota</h3>
+      <div className="tbl"><table className="t"><thead><tr><th>No</th><th>Kabupaten/Kota</th><th>Operator</th><th>Satker</th><th>Jenis</th><th>Berkas</th><th>Status</th><th>Diperbarui</th></tr></thead>
+        <tbody>{Object.keys(kab).map(id => { const p = byKab[id]; return <tr key={id}>
+          <td>{id}</td><td><b>{kab[id]}</b></td><td>{opKab.has(Number(id)) ? '✅' : <span className="muted">belum</span>}</td>
+          <td>{p ? p.nama_satker : <span className="muted">–</span>}</td><td>{p ? p.jenis + (p.jenjang && p.jenis === 'Madrasah' ? ' ' + p.jenjang : '') : ''}</td>
+          <td>{p ? jb(p.id) + '/4' : ''}</td><td><Badge s={p && p.status} />{p && p.nominator ? ' ⭐' : ''}</td><td className="small">{p ? tglPendek(p.updated_at) : ''}</td></tr>; })}</tbody></table></div>
+    </div>
+  </>;
+}
+
+function AdmVerif({ d, muat }) {
+  const { kab, notify, profil } = useApp();
+  const [pilih, setPilih] = useState(null); const [cat, setCat] = useState(''); const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState('dikirim');
+  const daftar = d.peserta.filter(p => filter === 'semua' || p.status === filter);
+  const p = d.peserta.find(x => x.id === pilih);
+  useEffect(() => { setCat(p ? (p.catatan_verifikasi || '') : ''); }, [pilih]);
+  const bk = p ? Object.fromEntries(d.berkas.filter(b => b.peserta_id === p.id).map(b => [b.jenis, b])) : {};
+
+  async function tetapkan(status) {
+    if ((status === 'perbaikan' || status === 'tidak_lolos') && !cat.trim()) { notify('Isi catatan verifikasi untuk status ini', true); return; }
+    if (!confirm('Tetapkan status "' + STATUS[status] + '" untuk ' + p.nama_satker + '?')) return;
+    setBusy(true);
+    const { error } = await sb.from('ekoteo_peserta').update({ status, catatan_verifikasi: cat.trim() || null, diverifikasi_oleh: profil.user_id, diverifikasi_pada: new Date().toISOString() }).eq('id', p.id);
+    setBusy(false); if (error) notify(errMsg(error), true); else { notify('Status diperbarui'); muat(); }
+  }
+  return <div className="grid g2" style={{ gridTemplateColumns: 'minmax(0,.85fr) minmax(0,1.15fr)' }}>
+    <div className="card">
+      <h3>Daftar Peserta</h3>
+      <select className="inp" value={filter} onChange={e => setFilter(e.target.value)} style={{ marginBottom: 10 }}>
+        <option value="dikirim">Menunggu verifikasi</option><option value="semua">Semua</option>
+        {Object.keys(STATUS).filter(s => s !== 'dikirim').map(s => <option key={s} value={s}>{STATUS[s]}</option>)}</select>
+      {daftar.length === 0 && <p className="muted">Tidak ada data.</p>}
+      {daftar.map(x => <div key={x.id} className="list-p" style={pilih === x.id ? { borderColor: 'var(--hijau3)', background: 'var(--mint2)' } : {}} onClick={() => setPilih(x.id)}>
+        <div style={{ flex: 1, minWidth: 0 }}><b>{kab[x.kabkota_id]}</b><div className="small muted">{x.nama_satker} · {x.jenis}</div></div><Badge s={x.status} /></div>)}
+    </div>
+    <div className="card">
+      {!p ? <p className="muted">Pilih peserta di sebelah kiri.</p> : <>
+        <div className="row"><h2 style={{ margin: 0 }}>{p.nama_satker}</h2><span className="sp"></span><Badge s={p.status} /></div>
+        <p className="sub">{kab[p.kabkota_id]} · dikirim {tglWIB(p.dikirim_pada)}</p>
+        <div className="kv">
+          <div>Jenis</div><div>{p.jenis}{p.jenjang ? ' · ' + p.jenjang : ''}</div>
+          <div>Alamat</div><div>{p.alamat}</div>
+          <div>Pimpinan</div><div>{p.pimpinan}{p.nip_pimpinan ? ' (NIP ' + p.nip_pimpinan + ')' : ''}</div>
+          <div>Narahubung</div><div>{p.narahubung} · {p.hp}{p.hp && <> · <a href={'https://wa.me/' + p.hp.replace(/\D/g, '').replace(/^0/, '62')} target="_blank">WA</a></>}</div>
+          <div>Email</div><div>{p.email || '-'}</div>
+          <div>Video</div><div>{p.link_video ? <a href={p.link_video} target="_blank">Buka video ↗</a> : '-'}</div>
+          <div>Program utama</div><div style={{ whiteSpace: 'pre-wrap' }}>{p.ringkasan || '-'}</div>
+          <div>Nilai mandiri</div><div><b>{fmt(hitungT1(p.skor_mandiri).total)}</b> ({hitungT1(p.skor_mandiri).terisi}/20 indikator)</div>
+        </div>
+        <hr className="s" />
+        <h3>Berkas</h3>
+        {BERKAS.map(b => <div key={b.jenis} className="check"><span className={'c ' + (bk[b.jenis] ? 'c-ok' : 'c-no')}>{bk[b.jenis] ? '✓' : '✕'}</span>
+          <span style={{ flex: 1 }}>{b.label}{bk[b.jenis] && <span className="small muted"> · {ukuran(bk[b.jenis].ukuran)}</span>}</span>
+          {bk[b.jenis] && <button className="btn btn-s btn-sm" onClick={() => bukaBerkas(bk[b.jenis].path)}>Lihat</button>}</div>)}
+        <hr className="s" />
+        <label className="f">Catatan verifikasi (wajib untuk Perbaikan / Tidak Lolos; terlihat oleh operator)</label>
+        <textarea className="inp" value={cat} onChange={e => setCat(e.target.value)} placeholder="contoh: Surat usulan belum ditandatangani; mohon unggah ulang." />
+        <div className="row" style={{ marginTop: 10 }}>
+          <button className="btn btn-p" disabled={busy} onClick={() => tetapkan('lolos')}>✅ Lolos</button>
+          <button className="btn btn-e" disabled={busy} onClick={() => tetapkan('perbaikan')}>✏️ Perlu Perbaikan</button>
+          <button className="btn btn-m" disabled={busy} onClick={() => tetapkan('tidak_lolos')}>⛔ Tidak Lolos</button>
+          <span className="sp"></span>
+          <button className="btn btn-s btn-sm" disabled={busy} onClick={() => tetapkan('draft')}>Kembalikan ke draf</button>
+        </div>
+      </>}
+    </div>
+  </div>;
+}
+
+function hitungRekap(d) {
+  const juri = d.profil.filter(p => p.peran === 'juri');
+  const rows = d.peserta.filter(p => p.status === 'lolos').map(p => {
+    const t1 = d.nilai.filter(n => n.tahap === 1 && n.peserta_id === p.id && n.final).map(n => hitungT1(n.skor));
+    const t2 = d.nilai.filter(n => n.tahap === 2 && n.peserta_id === p.id && n.final).map(n => hitungT2(n.skor).total);
+    const draf1 = d.nilai.filter(n => n.tahap === 1 && n.peserta_id === p.id && !n.final).length;
+    const r = { p, n1: t1.length, n2: t2.length, draf1 };
+    ASPEK.forEach(a => r[a.kode] = avg(t1.map(x => x[a.kode])));
+    r.NI = avg(t1.map(x => x.total)); r.NII = avg(t2);
+    r.NA = (r.NI !== null && r.NII !== null) ? 0.6 * r.NI + 0.4 * r.NII : null;
+    return r;
+  });
+  const urutTie = (x, y) => (y.E || 0) - (x.E || 0) || (y.C || 0) - (x.C || 0) || (y.B || 0) - (x.B || 0);
+  const urutT1 = [...rows].sort((x, y) => (y.NI ?? -1) - (x.NI ?? -1) || urutTie(x, y));
+  urutT1.forEach((r, i) => r.rank1 = r.NI === null ? null : i + 1);
+  const fin = rows.filter(r => r.p.nominator && r.NA !== null).sort((x, y) => y.NA - x.NA || urutTie(x, y));
+  const PRED = ['Terbaik I', 'Terbaik II', 'Terbaik III', 'Harapan I', 'Harapan II'];
+  fin.forEach((r, i) => { r.rankA = i + 1; r.predikat = PRED[i] || ''; });
+  const top3 = new Set(fin.slice(0, 3).map(r => r.p.id));
+  const inov = rows.filter(r => !top3.has(r.p.id) && r.E !== null).sort((x, y) => y.E - x.E || (y.NI || 0) - (x.NI || 0))[0];
+  if (inov && fin.length >= 3) inov.inovasi = true;
+  return { rows, urutT1, fin, juri };
+}
+
+function AdmRekap({ d, muat }) {
+  const { kab, notify, set } = useApp();
+  const [buka, setBuka] = useState(null); const [busy, setBusy] = useState(false);
+  const { urutT1, fin, juri } = useMemo(() => hitungRekap(d), [d]);
+  const namaJuri = Object.fromEntries(d.profil.map(p => [p.user_id, p.nama]));
+
+  async function nominasiOtomatis() {
+    const ada = urutT1.filter(r => r.NI !== null);
+    if (ada.length === 0) { notify('Belum ada nilai Tahap I yang final', true); return; }
+    const top = new Set(ada.slice(0, 10).map(r => r.p.id));
+    if (!confirm(`Tetapkan ${top.size} peserta dengan Nilai Tahap I tertinggi sebagai nominator Tahap II?`)) return;
+    setBusy(true);
+    try {
+      for (const r of urutT1) {
+        const v = top.has(r.p.id);
+        if (r.p.nominator !== v) { const { error } = await sb.from('ekoteo_peserta').update({ nominator: v }).eq('id', r.p.id); if (error) throw error; }
+      }
+      notify('Nominator ditetapkan'); await muat();
+    } catch (er) { notify(errMsg(er), true); }
+    setBusy(false);
+  }
+  async function toggleNom(p) {
+    const { error } = await sb.from('ekoteo_peserta').update({ nominator: !p.nominator }).eq('id', p.id);
+    if (error) notify(errMsg(error), true); else muat();
+  }
+  async function bukaFinal(n) {
+    if (!confirm('Buka kunci nilai ini agar juri dapat mengubahnya kembali?')) return;
+    const { error } = await sb.from('ekoteo_nilai').update({ final: false }).eq('id', n.id);
+    if (error) notify(errMsg(error), true); else { notify('Kunci nilai dibuka'); muat(); }
+  }
+  function ekspor() {
+    const kabN = id => kab[id] || id;
+    const s1 = [['Peringkat T1', 'Kabupaten/Kota', 'Satker', 'Jenis', 'Juri T1 (final)', ...ASPEK.map(a => 'Aspek ' + a.kode), 'Nilai Tahap I', 'Nominator', 'Juri T2 (final)', 'Nilai Tahap II', 'Nilai Akhir', 'Peringkat Akhir', 'Predikat']];
+    urutT1.forEach(r => s1.push([r.rank1, kabN(r.p.kabkota_id), r.p.nama_satker, r.p.jenis, r.n1, ...ASPEK.map(a => r2(r[a.kode])), r2(r.NI), r.p.nominator ? 'Ya' : '', r.n2, r2(r.NII), r2(r.NA), r.rankA || '', r.predikat || (r.inovasi ? 'Inovasi Ekoteologi Terbaik' : '')]));
+    const s2 = [['Juri', 'Kabupaten/Kota', 'Satker', 'Status', ...SEMUA_IND, ...ASPEK.map(a => 'Nilai ' + a.kode), 'Nilai Tahap I', 'Catatan', 'Diperbarui']];
+    const s3 = [['Juri', 'Kabupaten/Kota', 'Satker', 'Status', ...KRIT_P.map(p => p.k), 'Nilai Tahap II', 'Catatan', 'Diperbarui']];
+    const pmap = Object.fromEntries(d.peserta.map(p => [p.id, p]));
+    d.nilai.forEach(n => {
+      const p = pmap[n.peserta_id]; if (!p) return;
+      if (n.tahap === 1) { const h = hitungT1(n.skor); s2.push([namaJuri[n.juri_id], kabN(p.kabkota_id), p.nama_satker, n.final ? 'Final' : 'Draf', ...SEMUA_IND.map(k => n.skor[k] || ''), ...ASPEK.map(a => r2(h[a.kode])), r2(h.total), n.catatan || '', tglPendek(n.updated_at)]); }
+      else { const h = hitungT2(n.skor); s3.push([namaJuri[n.juri_id], kabN(p.kabkota_id), p.nama_satker, n.final ? 'Final' : 'Draf', ...KRIT_P.map(k => n.skor[k.k] || ''), r2(h.total), n.catatan || '', tglPendek(n.updated_at)]); }
+    });
+    const s4 = [['No', 'Kabupaten/Kota', 'Satker', 'Jenis', 'Jenjang/NSPP', 'Alamat', 'Pimpinan', 'NIP', 'Narahubung', 'HP', 'Email', 'Video', 'Status', 'Catatan Verifikasi', 'Dikirim', 'Nilai Mandiri']];
+    d.peserta.forEach((p, i) => s4.push([i + 1, kabN(p.kabkota_id), p.nama_satker, p.jenis, p.jenjang || '', p.alamat || '', p.pimpinan || '', p.nip_pimpinan || '', p.narahubung || '', p.hp || '', p.email || '', p.link_video || '', STATUS[p.status], p.catatan_verifikasi || '', tglPendek(p.dikirim_pada), r2(hitungT1(p.skor_mandiri).total)]));
+    unduhXlsx('Rekap_Lomba_Satker_Ekoteologi_HAB81.xlsx', [['Rekap Peringkat', s1, [10, 20, 32, 16, 10, 9, 9, 9, 9, 9, 12, 10, 10, 12, 11, 12, 26]], ['Nilai Tahap I per Juri', s2], ['Nilai Tahap II per Juri', s3], ['Data Peserta', s4]]);
+  }
+
+  const progJuri = juri.map(j => ({ j, t1: d.nilai.filter(n => n.juri_id === j.user_id && n.tahap === 1 && n.final).length, t1d: d.nilai.filter(n => n.juri_id === j.user_id && n.tahap === 1 && !n.final).length, t2: d.nilai.filter(n => n.juri_id === j.user_id && n.tahap === 2 && n.final).length }));
+  const nLolos = d.peserta.filter(p => p.status === 'lolos').length; const nNom = d.peserta.filter(p => p.nominator).length;
+
+  return <>
+    {fin.length > 0 && <div className="card" style={{ borderColor: '#fde68a' }}>
+      <h2>🏆 Hasil Akhir</h2><p className="sub">Nilai Akhir = 60% Tahap I + 40% Tahap II. Seri ditentukan oleh nilai aspek E, C, lalu B.</p>
+      <div className="tbl"><table className="t"><thead><tr><th>#</th><th>Predikat</th><th>Kabupaten/Kota</th><th>Satker</th><th className="num">Tahap I</th><th className="num">Tahap II</th><th className="num">Akhir</th></tr></thead>
+        <tbody>{fin.map(r => <tr key={r.p.id}><td><span className={'rank r' + r.rankA}>{r.rankA}</span></td><td><b>{r.predikat}</b></td><td>{kab[r.p.kabkota_id]}</td><td>{r.p.nama_satker}</td><td className="num">{fmt(r.NI)}</td><td className="num">{fmt(r.NII)}</td><td className="num"><b>{fmt(r.NA)}</b></td></tr>)}
+          {urutT1.filter(r => r.inovasi).map(r => <tr key={'i' + r.p.id}><td>💡</td><td><b>Inovasi Ekoteologi Terbaik</b></td><td>{kab[r.p.kabkota_id]}</td><td>{r.p.nama_satker}</td><td className="num">{fmt(r.NI)}</td><td className="num" colSpan={2}>Aspek E: {fmt(r.E)}</td></tr>)}</tbody></table></div>
+    </div>}
+    <div className="card">
+      <div className="row"><div><h2>Nilai Tahap I & Nominator</h2><p className="sub" style={{ margin: 0 }}>Hanya nilai juri yang sudah <b>final</b> dihitung. {nLolos} peserta lolos · {nNom} nominator.</p></div><span className="sp"></span>
+        <button className="btn btn-e btn-sm" disabled={busy} onClick={nominasiOtomatis}>⭐ Tetapkan 10 Nominator Otomatis</button>
+        <button className="btn btn-p btn-sm" onClick={ekspor}>⬇️ Ekspor Excel</button></div>
+      <div className="tbl" style={{ marginTop: 12 }}><table className="t"><thead><tr><th>#</th><th>Kabupaten/Kota</th><th>Satker</th><th>Juri</th>{ASPEK.map(a => <th className="num" key={a.kode}>{a.kode}</th>)}<th className="num">Tahap I</th><th>Nominator</th><th className="num">Tahap II</th><th className="num">Akhir</th><th></th></tr></thead>
+        <tbody>{urutT1.map(r => <React.Fragment key={r.p.id}><tr>
+          <td>{r.rank1 ? <span className={'rank r' + r.rank1}>{r.rank1}</span> : '–'}</td><td><b>{kab[r.p.kabkota_id]}</b></td><td>{r.p.nama_satker}<div className="small muted">{r.p.jenis}</div></td>
+          <td className="small">{r.n1} final{r.draf1 ? ', ' + r.draf1 + ' draf' : ''}</td>
+          {ASPEK.map(a => <td className="num" key={a.kode}>{fmt(r[a.kode])}</td>)}
+          <td className="num"><b>{fmt(r.NI)}</b></td>
+          <td><label className="row" style={{ cursor: 'pointer' }}><input type="checkbox" checked={r.p.nominator} onChange={() => toggleNom(r.p)} />{r.p.nominator ? '⭐' : ''}</label></td>
+          <td className="num">{fmt(r.NII)}{r.n2 ? <div className="small muted">{r.n2} juri</div> : ''}</td><td className="num"><b>{fmt(r.NA)}</b></td>
+          <td><button className="btn btn-s btn-sm" onClick={() => setBuka(buka === r.p.id ? null : r.p.id)}>{buka === r.p.id ? 'Tutup' : 'Rincian'}</button></td></tr>
+          {buka === r.p.id && <tr><td colSpan={14} style={{ background: 'var(--mint2)' }}>
+            <table className="t"><thead><tr><th>Juri</th><th>Tahap</th><th>Status</th><th className="num">Nilai</th><th>Catatan</th><th></th></tr></thead><tbody>
+              {d.nilai.filter(n => n.peserta_id === r.p.id).map(n => <tr key={n.id}><td>{namaJuri[n.juri_id] || '-'}</td><td>{n.tahap === 1 ? 'I' : 'II'}</td><td>{n.final ? '🔒 Final' : 'Draf'}</td>
+                <td className="num">{fmt(n.tahap === 1 ? hitungT1(n.skor).total : hitungT2(n.skor).total)}</td><td className="small">{n.catatan || ''}</td>
+                <td>{n.final && <button className="btn btn-s btn-sm" onClick={() => bukaFinal(n)}>Buka kunci</button>}</td></tr>)}
+              {d.nilai.filter(n => n.peserta_id === r.p.id).length === 0 && <tr><td colSpan={6} className="muted">Belum ada nilai.</td></tr>}</tbody></table></td></tr>}
+        </React.Fragment>)}
+          {urutT1.length === 0 && <tr><td colSpan={14} className="muted">Belum ada peserta yang lolos verifikasi.</td></tr>}</tbody></table></div>
+    </div>
+    <div className="card">
+      <h3>Progres Juri</h3>
+      <div className="tbl"><table className="t"><thead><tr><th>Juri</th><th>Asal daerah</th><th className="num">Tahap I final</th><th className="num">Tahap I draf</th><th className="num">Tahap II final</th></tr></thead>
+        <tbody>{progJuri.map(x => <tr key={x.j.user_id}><td>{x.j.nama}</td><td>{x.j.kabkota_id ? kab[x.j.kabkota_id] : '-'}</td><td className="num">{x.t1}/{nLolos - (x.j.kabkota_id && d.peserta.some(p => p.status === 'lolos' && p.kabkota_id === x.j.kabkota_id) ? 1 : 0)}</td><td className="num">{x.t1d}</td><td className="num">{x.t2}/{nNom}</td></tr>)}
+          {progJuri.length === 0 && <tr><td colSpan={5} className="muted">Belum ada juri yang aktivasi.</td></tr>}</tbody></table></div>
+    </div>
+  </>;
+}
+
+function AdmKode({ d, muat }) {
+  const { kab, notify } = useApp();
+  const [f, setF] = useState({ peran: 'juri', kabkota_id: '', maks_pakai: 1, keterangan: '' });
+  const [busy, setBusy] = useState(false);
+  async function tambah(e) {
+    e.preventDefault(); setBusy(true);
+    const pre = f.peran === 'operator' ? 'EKO-' + String(f.kabkota_id).padStart(2, '0') : f.peran === 'juri' ? 'JURI-X' : 'ADM';
+    const row = { kode: pre + '-' + acak(4), peran: f.peran, kabkota_id: f.peran === 'operator' ? Number(f.kabkota_id) : null, maks_pakai: Number(f.maks_pakai) || 1, keterangan: f.keterangan || null };
+    if (f.peran === 'operator' && !f.kabkota_id) { notify('Pilih kabupaten/kota', true); setBusy(false); return; }
+    const { error } = await sb.from('ekoteo_kode').insert(row);
+    setBusy(false); if (error) notify(errMsg(error), true); else { notify('Kode ' + row.kode + ' dibuat'); muat(); }
+  }
+  async function toggle(k) { const { error } = await sb.from('ekoteo_kode').update({ aktif: !k.aktif }).eq('kode', k.kode); if (error) notify(errMsg(error), true); else muat(); }
+  function salinOperator() {
+    const t = ['*KODE AKSES OPERATOR - Lomba Satker Berbasis Ekoteologi HAB ke-81*', 'Aplikasi: ' + APP_URL, 'Cara: Buat Akun → Masuk → masukkan kode akses kab/kota Bapak/Ibu.', ''];
+    d.kode.filter(k => k.peran === 'operator' && k.aktif).forEach(k => t.push(`${kab[k.kabkota_id]}: *${k.kode}*`));
+    navigator.clipboard.writeText(t.join('\n')).then(() => notify('Teks kode operator disalin. Tempel ke grup WA.'));
+  }
+  return <>
+    <div className="card">
+      <div className="row"><div><h2>Kode Akses</h2><p className="sub" style={{ margin: 0 }}>Kode operator boleh dipakai sampai 3 akun per kab/kota. Kode juri dan admin hanya sekali pakai. Jangan sebarkan kode admin.</p></div><span className="sp"></span>
+        <button className="btn btn-p btn-sm" onClick={salinOperator}>📋 Salin teks WA kode operator</button>
+        <button className="btn btn-s btn-sm" onClick={() => unduhXlsx('Kode_Akses_Ekoteologi_HAB81.xlsx', [['Kode', [['Kode', 'Peran', 'Kab/Kota', 'Terpakai', 'Maks', 'Aktif', 'Keterangan'], ...d.kode.map(k => [k.kode, k.peran, k.kabkota_id ? kab[k.kabkota_id] : '', k.jml_pakai, k.maks_pakai, k.aktif ? 'Ya' : 'Tidak', k.keterangan || ''])], [16, 10, 20, 9, 6, 6, 30]]])}>⬇️ Excel</button></div>
+      <div className="tbl" style={{ marginTop: 12 }}><table className="t"><thead><tr><th>Kode</th><th>Peran</th><th>Kab/Kota</th><th className="num">Terpakai</th><th>Keterangan</th><th>Aktif</th><th></th></tr></thead>
+        <tbody>{d.kode.map(k => <tr key={k.kode} style={{ opacity: k.aktif ? 1 : .5 }}><td><code style={{ fontWeight: 800 }}>{k.kode}</code></td><td>{k.peran}</td><td>{k.kabkota_id ? kab[k.kabkota_id] : '-'}</td><td className="num">{k.jml_pakai}/{k.maks_pakai}</td><td className="small">{k.keterangan}</td>
+          <td>{k.aktif ? '✅' : '⛔'}</td><td className="row"><button className="btn btn-s btn-sm" onClick={() => navigator.clipboard.writeText(k.kode).then(() => notify('Disalin: ' + k.kode))}>Salin</button><button className="btn btn-s btn-sm" onClick={() => toggle(k)}>{k.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>)}</tbody></table></div>
+    </div>
+    <form className="card" onSubmit={tambah}>
+      <h3>Buat Kode Baru</h3>
+      <div className="grid g4">
+        <div><label className="f">Peran</label><select className="inp" value={f.peran} onChange={e => setF({ ...f, peran: e.target.value })}><option value="juri">Juri</option><option value="operator">Operator kab/kota</option><option value="admin">Admin panitia</option></select></div>
+        <div><label className="f">Kab/Kota</label><select className="inp" disabled={f.peran !== 'operator'} value={f.kabkota_id} onChange={e => setF({ ...f, kabkota_id: e.target.value })}><option value="">—</option>{Object.keys(kab).map(id => <option key={id} value={id}>{kab[id]}</option>)}</select></div>
+        <div><label className="f">Maks. pemakaian</label><input className="inp" type="number" min="1" max="10" value={f.maks_pakai} onChange={e => setF({ ...f, maks_pakai: e.target.value })} /></div>
+        <div><label className="f">Keterangan</label><input className="inp" value={f.keterangan} onChange={e => setF({ ...f, keterangan: e.target.value })} /></div>
+      </div>
+      <button className="btn btn-p" style={{ marginTop: 12 }} disabled={busy}>➕ Buat Kode</button>
+    </form>
+  </>;
+}
+
+function AdmPengguna({ d, muat }) {
+  const { kab, notify, profil: saya } = useApp();
+  async function setAsal(u, v) {
+    const { error } = await sb.from('ekoteo_profil').update({ kabkota_id: v ? Number(v) : null }).eq('user_id', u.user_id);
+    if (error) notify(errMsg(error), true); else { notify('Asal daerah juri diperbarui'); muat(); }
+  }
+  async function cabut(u) {
+    if (u.user_id === saya.user_id) { notify('Tidak dapat mencabut akses diri sendiri', true); return; }
+    if (!confirm('Cabut akses ' + u.nama + ' dari aplikasi ini? Akunnya tetap ada, tetapi harus aktivasi ulang dengan kode baru.')) return;
+    const { error } = await sb.from('ekoteo_profil').delete().eq('user_id', u.user_id);
+    if (error) notify(errMsg(error), true); else { notify('Akses dicabut'); muat(); }
+  }
+  const grup = ['admin', 'juri', 'operator'];
+  return <>{grup.map(g => <div className="card" key={g}>
+    <h3 style={{ textTransform: 'capitalize' }}>{g === 'admin' ? 'Panitia (admin)' : g === 'juri' ? 'Dewan Juri' : 'Operator Kab/Kota'} ({d.profil.filter(p => p.peran === g).length})</h3>
+    {g === 'juri' && <p className="sub">Isi <b>asal daerah</b> juri bila juri berasal dari atau berhubungan kerja dengan salah satu kabupaten/kota. Sistem otomatis melarang juri menilai peserta dari daerah tersebut.</p>}
+    <div className="tbl"><table className="t"><thead><tr><th>Nama</th><th>Email</th><th>HP</th><th>{g === 'juri' ? 'Asal daerah (konflik kepentingan)' : 'Kab/Kota'}</th><th>Aktif sejak</th><th></th></tr></thead>
+      <tbody>{d.profil.filter(p => p.peran === g).map(u => <tr key={u.user_id}><td><b>{u.nama}</b></td><td className="small">{u.email}</td><td className="small">{u.hp}</td>
+        <td>{g === 'juri' ? <select className="inp" style={{ padding: '6px 8px' }} value={u.kabkota_id || ''} onChange={e => setAsal(u, e.target.value)}><option value="">— tidak ada —</option>{Object.keys(kab).map(id => <option key={id} value={id}>{kab[id]}</option>)}</select> : (u.kabkota_id ? kab[u.kabkota_id] : '-')}</td>
+        <td className="small">{tglPendek(u.created_at)}</td><td><button className="btn btn-sm" style={{ background: 'var(--merah2)', color: 'var(--merah)' }} onClick={() => cabut(u)}>Cabut</button></td></tr>)}</tbody></table></div>
+  </div>)}</>;
+}
+
+function AdmAtur({ muat }) {
+  const { set, notify, muatSet } = useApp();
+  const [f, setF] = useState({ batas: keInputWIB(set && set.batas_unggah), tahap: set ? set.tahap : 'pendaftaran', pengumuman: (set && set.pengumuman) || '' });
+  const [busy, setBusy] = useState(false);
+  async function simpan(e) {
+    e.preventDefault(); setBusy(true);
+    const { error } = await sb.from('ekoteo_pengaturan').update({ batas_unggah: dariInputWIB(f.batas), tahap: f.tahap, pengumuman: f.pengumuman, updated_at: new Date().toISOString() }).eq('id', 1);
+    setBusy(false); if (error) notify(errMsg(error), true); else { notify('Pengaturan tersimpan'); muatSet(); muat(); }
+  }
+  return <form className="card" onSubmit={simpan}>
+    <h2>Pengaturan Lomba</h2>
+    <div className="grid g2">
+      <div><label className="f">Batas unggah berkas (WIB)</label><input className="inp" type="datetime-local" value={f.batas} onChange={e => setF({ ...f, batas: e.target.value })} />
+        <div className="small muted">Setelah lewat, operator tidak dapat mengubah data atau berkas.</div></div>
+      <div><label className="f">Tahap aktif</label><select className="inp" value={f.tahap} onChange={e => setF({ ...f, tahap: e.target.value })}>{Object.keys(TAHAP).map(t => <option key={t} value={t}>{TAHAP[t]}</option>)}</select>
+        <div className="small muted">Juri hanya bisa mengisi nilai pada tahap yang sedang aktif.</div></div>
+      <div style={{ gridColumn: '1/-1' }}><label className="f">Pengumuman (tampil di beranda operator dan juri)</label><textarea className="inp" value={f.pengumuman} onChange={e => setF({ ...f, pengumuman: e.target.value })} /></div>
+    </div>
+    <div className="alert al-i" style={{ marginTop: 12 }}>Urutan kerja: <b>Pendaftaran</b> (s.d. 21 Des) → verifikasi administrasi → <b>Tahap I</b> (22–24 Des) → tetapkan nominator → <b>Tahap II</b> (28–29 Des) → <b>Selesai</b> (pleno 30 Des).</div>
+    <button className="btn btn-p" disabled={busy}>💾 Simpan Pengaturan</button>
+  </form>;
+}
+
+/* =========================================================
+   JURI
+   ========================================================= */
+function Juri() {
+  const { profil, kab, set, notify } = useApp();
+  const [d, setD] = useState(null); const [pilih, setPilih] = useState(null);
+  const muat = useCallback(async () => {
+    const [ps, nl] = await Promise.all([
+      sb.from('ekoteo_peserta').select('*').eq('status', 'lolos').order('kabkota_id'),
+      sb.from('ekoteo_nilai').select('*').eq('juri_id', profil.user_id),
+    ]);
+    if (ps.error || nl.error) notify(errMsg(ps.error || nl.error), true);
+    const ids = (ps.data || []).map(p => p.id);
+    const bk = ids.length ? await sb.from('ekoteo_berkas').select('*').in('peserta_id', ids) : { data: [] };
+    setD({ peserta: ps.data || [], nilai: nl.data || [], berkas: bk.data || [] });
+  }, [profil.user_id]);
+  useEffect(() => { muat(); }, [muat]);
+  if (!d) return <Loader />;
+  const tahapNo = set && set.tahap === 'tahap2' ? 2 : 1;
+  const buka = set && (set.tahap === 'tahap1' || set.tahap === 'tahap2');
+  const daftar = d.peserta.filter(p => tahapNo === 1 || p.nominator);
+  const nilaiSaya = pid => d.nilai.find(n => n.peserta_id === pid && n.tahap === tahapNo);
+  const p = d.peserta.find(x => x.id === pilih);
+
+  if (p) return <div className="wrap"><FormJuri p={p} tahap={tahapNo} nilai={nilaiSaya(p.id)} berkas={d.berkas.filter(b => b.peserta_id === p.id)} buka={buka} kembali={() => { setPilih(null); muat(); }} /></div>;
+  const selesai = daftar.filter(x => { const n = nilaiSaya(x.id); return n && n.final; }).length;
+  return <div className="wrap">
+    {set && set.pengumuman && <div className="alert al-i">📢 {set.pengumuman}</div>}
+    <div className="card">
+      <div className="row"><div><h2>Penilaian {tahapNo === 1 ? 'Tahap I · Portofolio' : 'Tahap II · Presentasi & Verifikasi Daring'}</h2>
+        <p className="sub" style={{ margin: 0 }}>Juri: {profil.nama}{profil.kabkota_id ? ' · asal daerah: ' + kab[profil.kabkota_id] : ''}</p></div><span className="sp"></span>
+        <span className="badge b-lolos" style={{ fontSize: 14 }}>{selesai}/{daftar.filter(x => x.kabkota_id !== profil.kabkota_id).length} final</span></div>
+      {!buka && <div className="alert al-w" style={{ marginTop: 12 }}>Penilaian belum dibuka atau sudah ditutup panitia (tahap aktif: {set ? TAHAP[set.tahap] : '-'}). Anda tetap dapat melihat berkas peserta.</div>}
+    </div>
+    <div className="card">
+      {daftar.length === 0 && <p className="muted">{tahapNo === 2 ? 'Belum ada nominator Tahap II.' : 'Belum ada peserta yang lolos verifikasi administrasi.'}</p>}
+      {daftar.map(x => { const n = nilaiSaya(x.id); const konflik = profil.kabkota_id && profil.kabkota_id === x.kabkota_id;
+        const nilai = n ? (tahapNo === 1 ? hitungT1(n.skor).total : hitungT2(n.skor).total) : null;
+        return <div key={x.id} className={'list-p' + (konflik ? ' nonaktif' : '')} onClick={() => !konflik && setPilih(x.id)}>
+          <div style={{ flex: 1, minWidth: 0 }}><b>{kab[x.kabkota_id]}</b> · {x.nama_satker}<div className="small muted">{x.jenis}{x.jenjang && x.jenis === 'Madrasah' ? ' ' + x.jenjang : ''}{x.nominator ? ' · ⭐ nominator' : ''}</div></div>
+          {konflik ? <span className="badge b-tidak_lolos">Konflik kepentingan</span> : n ? (n.final ? <span className="badge b-lolos">🔒 Final {fmt(nilai)}</span> : <span className="badge b-perbaikan">Draf · {tahapNo === 1 ? hitungT1(n.skor).terisi + '/20' : hitungT2(n.skor).terisi + '/5'} terisi</span>) : <span className="badge b-kosong">Belum dinilai</span>}
+          <span>›</span></div>; })}
+    </div>
+  </div>;
+}
+
+function FormJuri({ p, tahap, nilai, berkas, buka, kembali }) {
+  const { kab, profil, notify } = useApp();
+  const [skor, setSkor] = useState((nilai && nilai.skor) || {});
+  const [cat, setCat] = useState((nilai && nilai.catatan) || '');
+  const [busy, setBusy] = useState(false); const [lihatMandiri, setLihatMandiri] = useState(false);
+  const ro = !buka || (nilai && nilai.final);
+  const h = tahap === 1 ? hitungT1(skor) : hitungT2(skor);
+
+  async function simpan(final) {
+    if (final) {
+      if (!h.lengkap) { notify('Semua indikator wajib diisi sebelum difinalkan', true); return; }
+      if (!confirm('Finalkan nilai untuk ' + p.nama_satker + '? Nilai final tidak dapat diubah kecuali dibuka panitia.')) return;
+    }
+    setBusy(true);
+    const { error } = await sb.from('ekoteo_nilai').upsert({ tahap, juri_id: profil.user_id, peserta_id: p.id, skor, catatan: cat, final }, { onConflict: 'tahap,juri_id,peserta_id' });
+    setBusy(false);
+    if (error) notify(errMsg(error), true); else { notify(final ? 'Nilai difinalkan' : 'Draf nilai tersimpan'); if (final) kembali(); }
+  }
+  const bk = Object.fromEntries(berkas.map(b => [b.jenis, b]));
+  return <>
+    <button className="btn btn-s btn-sm" onClick={kembali} style={{ marginBottom: 10 }}>‹ Kembali ke daftar</button>
+    <div className="card">
+      <div className="row"><div><h2>{p.nama_satker}</h2><p className="sub" style={{ margin: 0 }}>{kab[p.kabkota_id]} · {p.jenis}{p.jenjang ? ' · ' + p.jenjang : ''}</p></div><span className="sp"></span>
+        {nilai && nilai.final && <span className="badge b-lolos">🔒 Final</span>}</div>
+      <hr className="s" />
+      <div className="row">
+        {BERKAS.map(b => bk[b.jenis] && <button key={b.jenis} className="btn btn-s btn-sm" onClick={() => bukaBerkas(bk[b.jenis].path)}>{b.ikon} {b.label}</button>)}
+        {p.link_video && <a className="btn btn-s btn-sm" href={p.link_video} target="_blank">🎬 Video profil ↗</a>}
+      </div>
+      {p.ringkasan && <div style={{ marginTop: 10 }}><b className="small">Program utama:</b><div className="small" style={{ whiteSpace: 'pre-wrap' }}>{p.ringkasan}</div></div>}
+      {tahap === 1 && <div style={{ marginTop: 10 }}><button className="btn btn-sm" style={{ background: 'var(--abu2)' }} onClick={() => setLihatMandiri(!lihatMandiri)}>{lihatMandiri ? 'Sembunyikan' : 'Lihat'} skor penilaian mandiri satker</button>
+        {lihatMandiri && <div style={{ marginTop: 8 }}><RingkasT1 skor={p.skor_mandiri} label="Mandiri" /><div className="small muted" style={{ marginTop: 4 }}>{SEMUA_IND.map(k => k + ':' + ((p.skor_mandiri || {})[k] || '-')).join(' · ')}</div></div>}</div>}
+    </div>
+    {!buka && <div className="alert al-w">Penilaian tahap ini sedang tidak dibuka.</div>}
+    <div className="card">
+      {tahap === 1 ? <>
+        <h2>Instrumen Tahap I · Penilaian Portofolio</h2>
+        <p className="sub">Beri skor berdasarkan bukti di portofolio, video, atau lampiran. Klaim tanpa bukti diberi skor 1.</p>
+        <Rubrik skor={skor} setSkor={setSkor} jenis={p.jenis} ro={ro} />
+      </> : <>
+        <h2>Instrumen Tahap II · Presentasi & Verifikasi Daring</h2>
+        <p className="sub">Paparan 10 menit + tanya jawab 10 menit. Nilai Tahap II = jumlah skor ÷ 20 × 100.</p>
+        {KRIT_P.map(i => <div className="ind" key={i.k}><div><span className="kd">{i.k}</span><span className="judul">{i.t}</span></div>
+          <div className="opsi">{[1, 2, 3, 4].map(v => <button key={v} type="button" disabled={ro} className={'op' + (Number(skor[i.k]) === v ? ' pil' : '')} onClick={() => setSkor({ ...skor, [i.k]: v })}><b>{v}</b>{i.d[v - 1]}</button>)}</div></div>)}
+      </>}
+      <label className="f" style={{ marginTop: 10 }}>Catatan juri (opsional, hanya terlihat panitia)</label>
+      <textarea className="inp" disabled={ro} value={cat} onChange={e => setCat(e.target.value)} placeholder="Kekuatan, kelemahan, atau hal yang perlu diverifikasi…" />
+      <div className="sumbar">
+        {tahap === 1 ? <RingkasT1 skor={skor} label="Nilai Tahap I" /> : <div className="row"><span className="small muted">{h.terisi}/5 kriteria</span><span className="sp"></span><span className="badge b-lolos" style={{ fontSize: 14 }}>Nilai Tahap II: {fmt(h.total)}</span></div>}
+        {!ro && <div className="row" style={{ marginTop: 8 }}><span className="sp"></span>
+          <button className="btn btn-s" disabled={busy} onClick={() => simpan(false)}>💾 Simpan Draf</button>
+          <button className="btn btn-p" disabled={busy || !h.lengkap} onClick={() => simpan(true)}>🔒 Finalkan Nilai</button></div>}
+      </div>
+    </div>
+  </>;
+}
+
+/* =========================================================
+   APP
+   ========================================================= */
+function App() {
+  const [session, setSession] = useState(null); const [siap, setSiap] = useState(false);
+  const [profil, setProfil] = useState(undefined); const [set, setSet] = useState(null);
+  const [kab, setKab] = useState({}); const [toast, setToast] = useState(null); const [recovery, setRecovery] = useState(false);
+  const uid = session && session.user ? session.user.id : null;
+
+  const notify = useCallback((msg, err) => { setToast({ msg, err }); clearTimeout(window.__tt); window.__tt = setTimeout(() => setToast(null), err ? 5000 : 2800); }, []);
+  const muatSet = useCallback(async () => { const { data } = await sb.from('ekoteo_pengaturan').select('*').eq('id', 1).maybeSingle(); setSet(data); }, []);
+
+  useEffect(() => {
+    sb.auth.getSession().then(({ data }) => { setSession(data.session); setSiap(true); });
+    const { data: sub } = sb.auth.onAuthStateChange((ev, s) => { if (ev === 'PASSWORD_RECOVERY') setRecovery(true); setSession(s); });
+    sb.from('ekoteo_kabkota').select('*').order('id').then(({ data }) => setKab(Object.fromEntries((data || []).map(k => [k.id, k.nama]))));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  const muatProfil = useCallback(async () => {
+    if (!uid) { setProfil(undefined); return; }
+    const { data, error } = await sb.from('ekoteo_profil').select('*').eq('user_id', uid).maybeSingle();
+    if (error) notify(errMsg(error), true);
+    setProfil(data || null); muatSet();
+  }, [uid]);
+  useEffect(() => { muatProfil(); }, [muatProfil]);
+
+  const ctx = { profil, kab, set, notify, muatSet };
+  let isi;
+  if (!siap) isi = <Loader />;
+  else if (recovery && session) isi = <SandiBaru selesai={() => { setRecovery(false); notify('Kata sandi diperbarui'); }} />;
+  else if (!session) isi = <Masuk />;
+  else if (profil === undefined) isi = <Loader teks="Memuat profil…" />;
+  else if (profil === null) isi = <Aktivasi session={session} selesai={muatProfil} />;
+  else if (!Object.keys(kab).length) isi = <Loader />;
+  else if (profil.peran === 'admin') isi = <Admin />;
+  else if (profil.peran === 'juri') isi = <Juri />;
+  else isi = <Operator />;
+
+  return <Ctx.Provider value={ctx}>
+    <div className="topbar"><div className="wrap">
+      <div className="logo">🌿</div>
+      <div className="brand"><b>Lomba Satker Berbasis Ekoteologi</b><span>HAB ke-81 · Kanwil Kemenag Provinsi Aceh</span></div>
+      {session && <div className="userchip">
+        {profil && <span className="peran">{profil.peran === 'admin' ? 'Panitia' : profil.peran === 'operator' ? 'Operator' : 'Juri'}</span>}
+        <span className="nm">{profil ? profil.nama : session.user.email}</span>
+        <button className="btn btn-g btn-sm" onClick={() => { if (confirm('Keluar dari aplikasi?')) sb.auth.signOut(); }}>Keluar</button>
+      </div>}
+    </div></div>
+    {isi}
+    <div className="footer">Seksi Apresiasi dan Penghargaan · Panitia HAB ke-81 Kanwil Kementerian Agama Provinsi Aceh · 2026</div>
+    <Toast t={toast} />
+  </Ctx.Provider>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
