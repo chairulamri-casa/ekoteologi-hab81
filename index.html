@@ -136,6 +136,38 @@ table.t tr:hover td{background:#fafafa}
 .r1{background:#fde68a;color:#78350f}.r2{background:#e2e8f0;color:#334155}.r3{background:#fed7aa;color:#7c2d12}
 hr.s{border:none;border-top:1px solid var(--garis);margin:14px 0}
 @media(max-width:560px){.sumbar .chips{display:none}.sumbar{padding:8px 0}}
+
+/* ---------- halaman depan perayaan ---------- */
+.perayaan{position:relative;overflow:hidden;background:radial-gradient(1200px 400px at 80% -10%,rgba(250,204,21,.28),transparent 60%),radial-gradient(900px 380px at 0% 110%,rgba(52,211,153,.35),transparent 60%),linear-gradient(135deg,#052e16 0%,#14532d 45%,#065f46 100%);color:#fff;padding:26px 0 54px}
+.perayaan-isi{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;position:relative;z-index:2}
+@media(max-width:900px){.perayaan-isi{grid-template-columns:1fr}}
+.dirgahayu{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:22px;color:#fde68a;letter-spacing:.5px}
+.judul-hab{display:flex;align-items:center;gap:14px;margin:4px 0 10px}
+.judul-hab .angka81{display:block;-webkit-text-fill-color:transparent;font-size:92px;line-height:.9;font-weight:800;background:linear-gradient(180deg,#fef9c3 0%,#facc15 45%,#b45309 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(250,204,21,.35));letter-spacing:-3px}
+.judul-hab b{display:block;font-size:30px;line-height:1.1}
+.judul-hab div span{display:block;font-size:14.5px;opacity:.92;font-weight:600}
+.judul-hab small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
+.tema{background:rgba(255,255,255,.1);border:1px solid rgba(253,230,138,.45);border-radius:12px;padding:10px 14px;font-style:italic;font-weight:600;color:#fef3c7;font-size:14.5px}
+.sub-kanwil{margin-top:10px;font-size:13px;opacity:.85;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.deret-tokoh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tokoh{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bingkai{width:132px;height:132px;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,#fef08a,#f59e0b,#fde68a,#b45309,#fef08a);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.06);margin-bottom:8px}
+.bingkai img,.bingkai .inisial{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 20%;background:#0f3d24;border:3px solid #052e16;display:block}
+.bingkai .inisial{display:grid;place-items:center;font-size:34px;font-weight:800;color:#fde68a}
+.tokoh b{font-size:13.5px;line-height:1.25}
+.tokoh span{font-size:12px;opacity:.85;line-height:1.3}
+@media(max-width:560px){.bingkai{width:92px;height:92px;padding:4px}.tokoh b{font-size:11.5px}.tokoh span{font-size:10.5px}.judul-hab .angka81{font-size:72px}.judul-hab b{font-size:23px}.deret-tokoh{gap:8px}}
+.konfeti{position:absolute;inset:0;pointer-events:none;z-index:1}
+.konfeti i{position:absolute;top:-24px;opacity:.9;animation-name:jatuh;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes jatuh{0%{transform:translateY(-30px) rotate(0)}100%{transform:translateY(560px) rotate(720deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.konfeti{display:none}}
+.gelombang{position:absolute;left:0;right:0;bottom:-1px;height:40px;background:#f0fdf4;clip-path:ellipse(75% 100% at 50% 100%);z-index:2}
+.info-lomba .pita{display:inline-block;background:linear-gradient(90deg,#fef3c7,#fde68a);color:#78350f;font-weight:800;font-size:12.5px;padding:4px 12px;border-radius:99px}
+.tl2{display:grid;gap:10px;margin-top:6px}
+.tl2>div{display:flex;gap:10px;align-items:flex-start;background:var(--mint2);border:1px solid #dcfce7;border-radius:12px;padding:10px 12px;font-size:14px}
+.tl2 span{font-size:20px;line-height:1.2}
+@media(max-width:860px){.info-lomba{order:2}}
+.login-hero{margin-top:-18px;position:relative;z-index:3}
 </style>
 </head>
 <body>
@@ -154,6 +186,7 @@ const sb = supabase.createClient(SB_URL, SB_KEY, {
   auth: { storageKey: 'ekoteo-hab81-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 const APP_URL = location.origin + location.pathname;
+const SHORT_URL = 'https://s.id/ekoteologi-hab81';
 
 /* =========================================================
    DATA RUBRIK (sesuai Juknis)
@@ -389,36 +422,73 @@ function Masuk() {
     setBusy(false);
   }
 
-  return <div className="wrap">
-    <div className="login-hero">
-      <div className="hero">
-        <div className="badge" style={{ background: 'rgba(255,255,255,.18)', color: '#fff' }}>Hari Amal Bakti ke-81 Kementerian Agama</div>
-        <h1>Lomba Satuan Kerja Berbasis Ekoteologi</h1>
-        <p>Tingkat Provinsi Aceh Tahun 2026 · Kanwil Kementerian Agama Provinsi Aceh</p>
-        <p><i>"Merawat Bumi sebagai Ibadah, Berdampak untuk Negeri"</i></p>
-        <div className="tl">
-          <div>📌 Peserta: 1 satker terbaik per kabupaten/kota (Madrasah, KUA, Kankemenag, atau Pondok Pesantren)</div>
-          <div>📤 Batas unggah berkas: Senin, 21 Desember 2026 pukul 23.59 WIB</div>
-          <div>🧑‍⚖️ Tahap I portofolio: 22–24 Des · Tahap II presentasi: 28–29 Des 2026</div>
-          <div>🏆 Penyerahan penghargaan: Upacara HAB ke-81, 3 Januari 2027</div>
+  return <>
+    <Perayaan />
+    <div className="wrap">
+      <div className="login-hero">
+        <div className="card info-lomba">
+          <div className="pita">🌿 Lomba HAB ke-81</div>
+          <h2 style={{ fontSize: 22, margin: '6px 0 4px' }}>Lomba Satuan Kerja Berbasis Ekoteologi</h2>
+          <p className="sub">Tingkat Provinsi Aceh Tahun 2026 · <i>"Merawat Bumi sebagai Ibadah, Berdampak untuk Negeri"</i></p>
+          <div className="tl2">
+            <div><span>📌</span><div><b>Peserta</b><br />1 satker terbaik per kabupaten/kota: Madrasah, KUA, Kankemenag, atau Pondok Pesantren</div></div>
+            <div><span>📤</span><div><b>Batas unggah berkas</b><br />Senin, 21 Desember 2026 pukul 23.59 WIB</div></div>
+            <div><span>🧑‍⚖️</span><div><b>Penilaian dewan juri</b><br />Tahap I portofolio: 22–24 Des · Tahap II presentasi: 28–29 Des 2026</div></div>
+            <div><span>🏆</span><div><b>Penyerahan penghargaan</b><br />Jumat, 8 Januari 2027</div></div>
+          </div>
+        </div>
+        <div className="card">
+          <h3 style={{ marginBottom: 10 }}>Masuk ke Aplikasi</h3>
+          <Tabs items={[['masuk', 'Masuk'], ['daftar', 'Buat Akun'], ['lupa', 'Lupa Sandi']]} val={mode} set={m => { setMode(m); setInfo(null); }} />
+          <form onSubmit={kirim} className="grid">
+            {info && <div className={'alert al-' + info.t} style={{ margin: 0 }}>{info.m}</div>}
+            <div><label className="f">Email</label><input className="inp" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="nama@gmail.com" /></div>
+            {mode !== 'lupa' && <div><label className="f">Kata sandi</label><input className="inp" type="password" required value={pw} onChange={e => setPw(e.target.value)} /></div>}
+            {mode === 'daftar' && <div><label className="f">Ulangi kata sandi</label><input className="inp" type="password" required value={pw2} onChange={e => setPw2(e.target.value)} /></div>}
+            <button className="btn btn-p" disabled={busy}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Buat Akun' : 'Kirim Tautan'}</button>
+            <div className="small muted">
+              {mode === 'daftar' ? 'Setelah akun dibuat dan masuk, Anda akan diminta memasukkan KODE AKSES dari panitia (operator kab/kota, juri, atau panitia).' :
+                'Belum punya akun? Pilih "Buat Akun", lalu masukkan kode akses dari panitia.'}
+            </div>
+          </form>
         </div>
       </div>
-      <div className="card">
-        <Tabs items={[['masuk', 'Masuk'], ['daftar', 'Buat Akun'], ['lupa', 'Lupa Sandi']]} val={mode} set={m => { setMode(m); setInfo(null); }} />
-        <form onSubmit={kirim} className="grid">
-          {info && <div className={'alert al-' + info.t} style={{ margin: 0 }}>{info.m}</div>}
-          <div><label className="f">Email</label><input className="inp" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="nama@gmail.com" /></div>
-          {mode !== 'lupa' && <div><label className="f">Kata sandi</label><input className="inp" type="password" required value={pw} onChange={e => setPw(e.target.value)} /></div>}
-          {mode === 'daftar' && <div><label className="f">Ulangi kata sandi</label><input className="inp" type="password" required value={pw2} onChange={e => setPw2(e.target.value)} /></div>}
-          <button className="btn btn-p" disabled={busy}>{busy ? 'Memproses…' : mode === 'masuk' ? 'Masuk' : mode === 'daftar' ? 'Buat Akun' : 'Kirim Tautan'}</button>
-          <div className="small muted">
-            {mode === 'daftar' ? 'Setelah akun dibuat dan masuk, Anda akan diminta memasukkan KODE AKSES dari panitia (operator kab/kota, juri, atau panitia).' :
-              'Belum punya akun? Pilih "Buat Akun", lalu masukkan kode akses dari panitia.'}
-          </div>
-        </form>
-      </div>
     </div>
+  </>;
+}
+
+/* ---------- Banner perayaan HAB ke-81 ---------- */
+const TOKOH = [
+  { foto: 'foto/menag.jpg', nama: 'Prof. Dr. K.H. Nasaruddin Umar, M.A.', jabatan: 'Menteri Agama Republik Indonesia', inisial: 'NU' },
+  { foto: 'foto/kakanwil.jpg', nama: 'Drs. H. Azhari, M.Si.', jabatan: 'Kepala Kanwil Kemenag Provinsi Aceh', inisial: 'AZ' },
+  { foto: 'foto/ketua-panitia.jpg', nama: 'H. Khairul Azhar, S.Ag., M.Si.', jabatan: 'Ketua Panitia HAB ke-81', inisial: 'KA' },
+];
+function FotoTokoh({ t }) {
+  const [gagal, setGagal] = useState(false);
+  return <div className="tokoh">
+    <div className="bingkai">{gagal ? <div className="inisial">{t.inisial}</div> : <img src={t.foto} alt={t.nama} onError={() => setGagal(true)} />}</div>
+    <b>{t.nama}</b><span>{t.jabatan}</span>
   </div>;
+}
+function Perayaan() {
+  const konfeti = useMemo(() => Array.from({ length: 42 }, (_, i) => ({
+    left: Math.random() * 100, delay: Math.random() * 6, dur: 5 + Math.random() * 6,
+    warna: ['#facc15', '#fde68a', '#ffffff', '#86efac', '#f59e0b', '#34d399'][i % 6],
+    lebar: 6 + Math.random() * 6, putar: Math.random() * 360, bulat: i % 3 === 0,
+  })), []);
+  return <section className="perayaan">
+    <div className="konfeti" aria-hidden="true">{konfeti.map((k, i) => <i key={i} style={{ left: k.left + '%', animationDelay: k.delay + 's', animationDuration: k.dur + 's', background: k.warna, width: k.lebar, height: k.bulat ? k.lebar : k.lebar * 1.8, borderRadius: k.bulat ? '50%' : 2, transform: 'rotate(' + k.putar + 'deg)' }} />)}</div>
+    <div className="wrap perayaan-isi">
+      <div className="ucapan">
+        <div className="dirgahayu">✨ Dirgahayu ✨</div>
+        <div className="judul-hab"><span className="angka81">81</span><div><b>Hari Amal Bakti</b><span>Kementerian Agama Republik Indonesia</span><small>3 Januari 1946 – 3 Januari 2027</small></div></div>
+        <div className="tema">"Bersama dalam Harmoni, Berdampak untuk Negeri, Wujudkan Indonesia Maju"</div>
+        <div className="sub-kanwil">Kantor Wilayah Kementerian Agama Provinsi Aceh</div>
+      </div>
+      <div className="deret-tokoh">{TOKOH.map(t => <FotoTokoh key={t.foto} t={t} />)}</div>
+    </div>
+    <div className="gelombang" aria-hidden="true"></div>
+  </section>;
 }
 
 function SandiBaru({ selesai }) {
@@ -943,7 +1013,7 @@ function AdmKode({ d, muat }) {
   }
   async function toggle(k) { const { error } = await sb.from('ekoteo_kode').update({ aktif: !k.aktif }).eq('kode', k.kode); if (error) notify(errMsg(error), true); else muat(); }
   function salinOperator() {
-    const t = ['*KODE AKSES OPERATOR - Lomba Satker Berbasis Ekoteologi HAB ke-81*', 'Aplikasi: ' + APP_URL, 'Cara: Buat Akun → Masuk → masukkan kode akses kab/kota Bapak/Ibu.', ''];
+    const t = ['*KODE AKSES OPERATOR - Lomba Satker Berbasis Ekoteologi HAB ke-81*', 'Aplikasi: ' + SHORT_URL, 'Cara: Buat Akun → Masuk → masukkan kode akses kab/kota Bapak/Ibu.', ''];
     d.kode.filter(k => k.peran === 'operator' && k.aktif).forEach(k => t.push(`${kab[k.kabkota_id]}: *${k.kode}*`));
     navigator.clipboard.writeText(t.join('\n')).then(() => notify('Teks kode operator disalin. Tempel ke grup WA.'));
   }
