@@ -149,14 +149,16 @@ hr.s{border:none;border-top:1px solid var(--garis);margin:14px 0}
 .judul-hab small{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
 .tema{background:rgba(255,255,255,.1);border:1px solid rgba(253,230,138,.45);border-radius:12px;padding:10px 14px;font-style:italic;font-weight:600;color:#fef3c7;font-size:14.5px}
 .sub-kanwil{margin-top:10px;font-size:13px;opacity:.85;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
-.deret-tokoh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.deret-tokoh{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:14px;align-items:end}
 .tokoh{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.bingkai{width:132px;height:132px;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,#fef08a,#f59e0b,#fde68a,#b45309,#fef08a);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.06);margin-bottom:8px}
-.bingkai img,.bingkai .inisial{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 20%;background:#0f3d24;border:3px solid #052e16;display:block}
+.bingkai{width:100%;max-width:150px;aspect-ratio:3/4;border-radius:18px;padding:5px;background:conic-gradient(from 200deg,#fef08a,#f59e0b,#fde68a,#b45309,#fef08a);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.06);margin-bottom:8px}
+.tokoh.utama .bingkai{max-width:185px}
+.tokoh.utama b{font-size:14.5px;color:#fde68a}
+.bingkai img,.bingkai .inisial{width:100%;height:100%;border-radius:14px;object-fit:cover;object-position:center top;background:#0f3d24;border:3px solid #052e16;display:block}
 .bingkai .inisial{display:grid;place-items:center;font-size:34px;font-weight:800;color:#fde68a}
 .tokoh b{font-size:13.5px;line-height:1.25}
 .tokoh span{font-size:12px;opacity:.85;line-height:1.3}
-@media(max-width:560px){.bingkai{width:92px;height:92px;padding:4px}.tokoh b{font-size:11.5px}.tokoh span{font-size:10.5px}.judul-hab .angka81{font-size:72px}.judul-hab b{font-size:23px}.deret-tokoh{gap:8px}}
+@media(max-width:560px){.bingkai{max-width:96px;padding:3px;border-radius:12px}.tokoh.utama .bingkai{max-width:118px}.bingkai img,.bingkai .inisial{border-radius:9px}.tokoh.utama b{font-size:12px}.tokoh b{font-size:11.5px}.tokoh span{font-size:10.5px}.judul-hab .angka81{font-size:72px}.judul-hab b{font-size:23px}.deret-tokoh{gap:8px}}
 .konfeti{position:absolute;inset:0;pointer-events:none;z-index:1}
 .konfeti i{position:absolute;top:-24px;opacity:.9;animation-name:jatuh;animation-timing-function:linear;animation-iteration-count:infinite}
 @keyframes jatuh{0%{transform:translateY(-30px) rotate(0)}100%{transform:translateY(560px) rotate(720deg);opacity:.2}}
@@ -459,13 +461,13 @@ function Masuk() {
 
 /* ---------- Banner perayaan HAB ke-81 ---------- */
 const TOKOH = [
-  { foto: 'foto/menag.jpg', nama: 'Prof. Dr. K.H. Nasaruddin Umar, M.A.', jabatan: 'Menteri Agama Republik Indonesia', inisial: 'NU' },
   { foto: 'foto/kakanwil.jpg', nama: 'Drs. H. Azhari, M.Si.', jabatan: 'Kepala Kanwil Kemenag Provinsi Aceh', inisial: 'AZ' },
+  { foto: 'foto/menag.jpg', nama: 'Prof. Dr. K.H. Nasaruddin Umar, M.A.', jabatan: 'Menteri Agama Republik Indonesia', inisial: 'NU', utama: true },
   { foto: 'foto/ketua-panitia.jpg', nama: 'H. Khairul Azhar, S.Ag., M.Si.', jabatan: 'Ketua Panitia HAB ke-81', inisial: 'KA' },
 ];
 function FotoTokoh({ t }) {
   const [gagal, setGagal] = useState(false);
-  return <div className="tokoh">
+  return <div className={'tokoh' + (t.utama ? ' utama' : '')}>
     <div className="bingkai">{gagal ? <div className="inisial">{t.inisial}</div> : <img src={t.foto} alt={t.nama} onError={() => setGagal(true)} />}</div>
     <b>{t.nama}</b><span>{t.jabatan}</span>
   </div>;
